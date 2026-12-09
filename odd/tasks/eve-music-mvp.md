@@ -25,8 +25,8 @@ Design reference: https://claude.ai/artifact/HBhHHog5u4yeqTU6XVZ3TW (page "UI MV
 | ID | Specs | Route | Status | Commit |
 |----|-------|-------|--------|--------|
 | T0 | S3, S7, S12 | inline | done | 511fa83 |
-| T1 | S2, S6 | inline | done | (this commit) — RED: searchSongs unresolved; GREEN: 6/6 SongSearchTest; device: permission prompt, 4 songs with art, "cancio" → Canción del Sol |
-| T2 | S6, S13 | inline | pending | |
+| T1 | S2, S6 | inline | done | a5dbf59 — RED: searchSongs unresolved; GREEN: 6/6 SongSearchTest; device: permission prompt, 4 songs with art, "cancio" → Canción del Sol |
+| T2 | S6, S13 | inline | done | (this commit) — RED: PlaybackState unresolved; GREEN: 10/10 tests; device: PLAYING in media_session, mini player, transport notification with art while app in background |
 | T3 | S1, S4 | inline | pending | |
 | T4 | S1, S5, S10, S11 | inline | pending | |
 | T5 | S8 | inline | pending | |
@@ -47,3 +47,4 @@ Architecture: screaming, feature-first packages (`library`, `playback`, `analysi
 - L1 (2026-12-09): "Vamos a crear un nuevo proyecto, es un reproductor de música android, que va a tener una particularidad unica, y es que al momento de reproducir las canciones desde su caratula emane brillo o un resplandor en los momentos en los que la cancion sube de nota o estalla, pensado más para sets de musica electronica que tiene varios de estos, pero que al final se adapte a cualquier genero, dependiendo de la intensidad y estructura de la cancion. Vamos a definir todo primero antes de la contruccion. Hazme las preguntas necesarias rey"
 - L2 (2026-12-09): "Si, ayudame con los pendientes y empezamos con la construcción de la app" — construction starts with T1.
 - L3 (2026-12-09): T1 done. Test tracks generated with ffmpeg (64 s: intro 0-8, build-up 8-24, drop 24-40, breakdown 40-48, outro) pushed to the emulator's /sdcard/Music; reuse them for T3. Next: T2 playback.
+- L4 (2026-12-09): T1 assess: medium / under_budget (no review due). T2 done; the Now Playing seek bar is a temporary Material Slider, replaced by the Energy/Wave bars in T5. Next: T3 analysis.
