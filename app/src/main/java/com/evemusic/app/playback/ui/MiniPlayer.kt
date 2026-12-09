@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,7 +24,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.evemusic.app.R
 import com.evemusic.app.library.data.ArtworkLoader
-import com.evemusic.app.library.ui.AlbumArt
+import com.evemusic.app.glow.ui.GlowFrame
+import com.evemusic.app.glow.ui.GlowingCover
+import com.evemusic.app.glow.ui.rememberGlowPainter
 import com.evemusic.app.playback.domain.PlaybackState
 import com.evemusic.app.ui.theme.EveColors
 
@@ -31,23 +35,40 @@ import com.evemusic.app.ui.theme.EveColors
 fun MiniPlayer(
     state: PlaybackState,
     artworkLoader: ArtworkLoader,
+    glow: State<GlowFrame>,
     onOpen: () -> Unit,
     onPlayPause: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val song = state.currentSong ?: return
+    val painter = rememberGlowPainter()
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(68.dp)
+            .drawBehind {
+                // A soft halo around the whole capsule, half as strong as the cover's.
+                with(painter) {
+                    val frame = glow.value
+                    drawGlow(frame.copy(intensity = frame.intensity * 0.5f), size, 22.dp.toPx(), 28.dp.toPx())
+                }
+            }
             .clip(RoundedCornerShape(22.dp))
             .background(Color(0xEB242428))
             .clickable(onClick = onOpen)
-            .padding(horizontal = 10.dp),
+            .padding(start = 0.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        AlbumArt(contentUri = song.contentUri, loader = artworkLoader, size = 48.dp, cornerRadius = 12.dp)
+        GlowingCover(
+            contentUri = song.contentUri,
+            artworkLoader = artworkLoader,
+            frame = glow,
+            coverSize = 48.dp,
+            cornerRadius = 12.dp,
+            glowMargin = 10.dp,
+            breathe = 0.04f,
+        )
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(song.title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(song.artist, fontSize = 13.sp, color = EveColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)

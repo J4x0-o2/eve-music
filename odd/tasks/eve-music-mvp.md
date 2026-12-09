@@ -27,8 +27,8 @@ Design reference: https://claude.ai/artifact/HBhHHog5u4yeqTU6XVZ3TW (page "UI MV
 | T0 | S3, S7, S12 | inline | done | 511fa83 |
 | T1 | S2, S6 | inline | done | a5dbf59 — RED: searchSongs unresolved; GREEN: 6/6 SongSearchTest; device: permission prompt, 4 songs with art, "cancio" → Canción del Sol |
 | T2 | S6, S13 | inline | done | a8c3c5a — RED: PlaybackState unresolved; GREEN: 10/10 tests; device: PLAYING in media_session, mini player, transport notification with art while app in background |
-| T3 | S1, S4 | inline | done | (this commit) — RED: domain unresolved, then kick-driven track not detected (device bug reproduced); GREEN: 25/25; device: 4 tracks → BUILD_UP 9.65-24.15, DROP 24.15-40.05, BREAKDOWN 40.05-48.2 s, ~1.8 s per minute of audio |
-| T4 | S1, S5, S10, S11 | inline | pending | |
+| T3 | S1, S4 | inline | done | b47f90c — RED: domain unresolved, then kick-driven track not detected (device bug reproduced); GREEN: 25/25; device: 4 tracks → BUILD_UP 9.65-24.15, DROP 24.15-40.05, BREAKDOWN 40.05-48.2 s, ~1.8 s per minute of audio |
+| T4 | S1, S5, S10, S11 | inline | done | (this commit) — RED: glow domain unresolved; GREEN: 34/34; device: intro faint blue → build-up warm → drop white-hot core → breakdown off; mini player halo; live pulse varies edge pixel 10-21 during intro |
 | T5 | S8 | inline | pending | |
 | T6 | S5, S8, S9 | inline | pending | |
 
@@ -49,3 +49,4 @@ Architecture: screaming, feature-first packages (`library`, `playback`, `analysi
 - L3 (2026-12-09): T1 done. Test tracks generated with ffmpeg (64 s: intro 0-8, build-up 8-24, drop 24-40, breakdown 40-48, outro) pushed to the emulator's /sdcard/Music; reuse them for T3. Next: T2 playback.
 - L4 (2026-12-09): T1 assess: medium / under_budget (no review due). T2 done; the Now Playing seek bar is a temporary Material Slider, replaced by the Energy/Wave bars in T5. Next: T3 analysis.
 - L5 (2026-12-09): T3 done. First device run detected nothing: per-window normalization let kick transients set the 99th percentile, so drops only reached ~0.63. Fix: average power over 0.4 s before dB/normalization; also a drop must have 4 s of song left to sustain. Cache key `<songId>_<durationMs>_v2.energy`, stale versions deleted on write. Live beat pulse (TeeAudioProcessor → BeatPulseDetector) is wired and unit-tested but only becomes visible in T4; verify it there. Analysis of a 1 h set ≈ 1.5-2 min on first play (later plays read the cache).
+- L6 (2026-12-09): T4 done. AGSL glow (rounded-rect SDF, wide halo + hot core), frame loop extrapolates position between player updates. Device iterations: (1) halo hit the draw bounds → hard rectangle and grey wash at peak; fixed with a separate halo color capped at heat 0.8 and drawing past bounds; (2) sides dimmer because the glow box was derived from the parent-clamped width; fixed by sizing the light box from the cover. "From cover art" color mode is implemented (Palette vibrant swatch) but selectable only after T6. Known: the live pulse is computed from PCM written to the AudioTrack, so it can lead the audible beat by the output latency (~100-200 ms); revisit if it feels early on a real device.

@@ -20,6 +20,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,7 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.evemusic.app.R
 import com.evemusic.app.library.data.ArtworkLoader
-import com.evemusic.app.library.ui.AlbumArt
+import com.evemusic.app.glow.ui.GlowFrame
+import com.evemusic.app.glow.ui.GlowingCover
 import com.evemusic.app.library.ui.formatDuration
 import com.evemusic.app.playback.domain.PlaybackState
 import com.evemusic.app.ui.theme.EveColors
@@ -45,6 +47,7 @@ import com.evemusic.app.ui.theme.EveColors
 fun NowPlayingScreen(
     state: PlaybackState,
     artworkLoader: ArtworkLoader,
+    glow: State<GlowFrame>,
     onClose: () -> Unit,
     onSettingsClick: () -> Unit,
     onPlayPause: () -> Unit,
@@ -67,7 +70,14 @@ fun NowPlayingScreen(
             RoundIconButton(R.drawable.ic_settings, stringResource(R.string.settings_title), onSettingsClick)
         }
         Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-            AlbumArt(contentUri = song.contentUri, loader = artworkLoader, size = 300.dp, cornerRadius = 28.dp)
+            GlowingCover(
+                contentUri = song.contentUri,
+                artworkLoader = artworkLoader,
+                frame = glow,
+                coverSize = 300.dp,
+                cornerRadius = 28.dp,
+                glowMargin = 72.dp,
+            )
         }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(song.title, fontSize = 24.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
