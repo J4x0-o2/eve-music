@@ -22,6 +22,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.evemusic.app.glow.domain.GlowColorMode
+import com.evemusic.app.glow.ui.rememberCoverColor
+import com.evemusic.app.glow.ui.rememberGlowFrame
 import com.evemusic.app.library.ui.LibraryScreen
 import com.evemusic.app.library.ui.LibraryViewModel
 import com.evemusic.app.playback.ui.MiniPlayer
@@ -33,6 +36,15 @@ fun EveApp(container: AppContainer) {
     val player = container.player
     val playback by player.state.collectAsStateWithLifecycle()
     var nowPlayingOpen by rememberSaveable { mutableStateOf(false) }
+    val energyMap by container.currentSongEnergy.map.collectAsStateWithLifecycle()
+    val coverColor by rememberCoverColor(playback.currentSong?.contentUri, container.artworkLoader)
+    val glow = rememberGlowFrame(
+        playback = playback,
+        energyMap = energyMap,
+        pulse = container.liveAudioPulse.pulse,
+        colorMode = GlowColorMode.BY_INTENSITY,
+        coverColor = coverColor,
+    )
     val libraryViewModel: LibraryViewModel = viewModel(
         factory = viewModelFactory { initializer { LibraryViewModel(container.songRepository) } },
     )
@@ -51,6 +63,7 @@ fun EveApp(container: AppContainer) {
         MiniPlayer(
             state = playback,
             artworkLoader = container.artworkLoader,
+            glow = glow,
             onOpen = { nowPlayingOpen = true },
             onPlayPause = player::togglePlayPause,
             modifier = Modifier
@@ -66,6 +79,7 @@ fun EveApp(container: AppContainer) {
             NowPlayingScreen(
                 state = playback,
                 artworkLoader = container.artworkLoader,
+                glow = glow,
                 onClose = { nowPlayingOpen = false },
                 onSettingsClick = {},
                 onPlayPause = player::togglePlayPause,

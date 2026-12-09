@@ -1,0 +1,78 @@
+package com.evemusic.app.glow.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import com.evemusic.app.analysis.domain.EnergyMap
+import com.evemusic.app.glow.domain.GlowColorMode
+import com.evemusic.app.glow.domain.GlowSmoother
+import com.evemusic.app.glow.domain.glowTarget
+import com.evemusic.app.glow.domain.heatColor
+import com.evemusic.app.playback.domain.PlaybackState
+import kotlinx.coroutines.flow.StateFlow
+
+/** The glow to draw on one frame: [color] at the hot core next to the cover, [haloColor] in the wide halo. */
+data class GlowFrame(val intensity: Float, val color: Color, val haloColor: Color = color) {
+    companion object {
+        val Rest = GlowFrame(0f, Color(heatColor(0f)))
+    }
+}
+
+/** The halo keeps its hue at the peak so the drop reads as light, not as a grey wash. */
+private const val HALO_MAX_HEAT = 0.8f
+
+private const val PAUSED_GLOW = 0.08f
+
+/**
+ * Recomputes the glow on every display frame. Playback position is extrapolated
+ * between player updates, so the glow stays in time with the music.
+ */
+@Composable
+fun rememberGlowFrame(
+    playback: PlaybackState,
+    energyMap: EnergyMap?,
+    pulse: StateFlow<Float>,
+    colorMode: GlowColorMode,
+    coverColor: Color?,
+): State<GlowFrame> {
+    val frame = remember { mutableStateOf(GlowFrame.Rest) }
+    val currentPlayback by rememberUpdatedState(playback)
+    val currentMap by rememberUpdatedState(energyMap)
+    val currentMode by rememberUpdatedState(colorMode)
+    val currentCoverColor by rememberUpdatedState(coverColor)
+
+    LaunchedEffect(pulse) {
+        val smoother = GlowSmoother()
+        var lastFrameNanos = 0L
+        var anchorPositionMs = -1L
+        var anchorNanos = 0L
+        while (true) {
+            withFrameNanos { now ->
+                val state = currentPlayback
+                if (state.positionMs != anchorPositionMs) {
+                    anchorPositionMs = state.positionMs
+                    anchorNanos = now
+                }
+                val positionMs = if (state.isPlaying) anchorPositionMs + (now - anchorNanos) / 1_000_000 else state.positionMs
+                val target = if (state.isPlaying) glowTarget(currentMap, positionMs, pulse.value) else PAUSED_GLOW
+                val dt = if (lastFrameNanos == 0L) 1f / 60f else ((now - lastFrameNanos) / 1e9f).coerceAtMost(0.1f)
+                lastFrameNanos = now
+                val intensity = smoother.step(target, dt)
+                val cover = currentCoverColor.takeIf { currentMode == GlowColorMode.FROM_COVER_ART }
+                frame.value = if (cover != null) {
+                    GlowFrame(intensity, color = lerp(cover, Color.White, intensity * intensity * 0.35f), haloColor = cover)
+                } else {
+                    GlowFrame(intensity, color = Color(heatColor(intensity)), haloColor = Color(heatColor(minOf(intensity, HALO_MAX_HEAT))))
+                }
+            }
+        }
+    }
+    return frame
+}
