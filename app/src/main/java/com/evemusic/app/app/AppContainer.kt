@@ -5,6 +5,7 @@ import com.evemusic.app.analysis.data.CurrentSongEnergy
 import com.evemusic.app.analysis.data.EnergyMapRepository
 import com.evemusic.app.analysis.data.LiveAudioPulse
 import com.evemusic.app.analysis.data.PcmEnergyDecoder
+import com.evemusic.app.analysis.domain.LibraryAnalyzer
 import com.evemusic.app.library.data.ArtworkLoader
 import com.evemusic.app.library.data.MediaStoreSongRepository
 import com.evemusic.app.library.domain.SongRepository
@@ -28,5 +29,6 @@ class AppContainer(context: Context) {
     /** Fed by the playback service's audio pipeline; read by the glow. */
     val liveAudioPulse = LiveAudioPulse()
     private val energyMaps = EnergyMapRepository(PcmEnergyDecoder(context), java.io.File(context.filesDir, "energy"))
-    val currentSongEnergy = CurrentSongEnergy(player, energyMaps, appScope)
+    val libraryAnalyzer = LibraryAnalyzer(energyMaps, appScope)
+    val currentSongEnergy = CurrentSongEnergy(player, libraryAnalyzer, appScope)
 }

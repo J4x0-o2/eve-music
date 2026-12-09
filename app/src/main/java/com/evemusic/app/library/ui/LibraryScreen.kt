@@ -52,6 +52,8 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.evemusic.app.R
+import com.evemusic.app.analysis.domain.AnalysisStatus
+import com.evemusic.app.analysis.ui.LibraryAnalysisRing
 import com.evemusic.app.library.data.ArtworkLoader
 import com.evemusic.app.library.domain.Song
 import com.evemusic.app.ui.theme.EveColors
@@ -77,6 +79,7 @@ fun LibraryScreen(
         if (hasPermission) viewModel.refresh()
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val analysis by viewModel.analysis.collectAsStateWithLifecycle()
 
     Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
         LibraryHeader(
@@ -95,7 +98,12 @@ fun LibraryScreen(
                 contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
             ) {
                 items(state.songs, key = { it.id }) { song ->
-                    SongRow(song = song, artworkLoader = artworkLoader, onClick = { onSongClick(song, state.songs) })
+                    SongRow(
+                        song = song,
+                        analysis = analysis[song.id],
+                        artworkLoader = artworkLoader,
+                        onClick = { onSongClick(song, state.songs) },
+                    )
                 }
             }
         }
@@ -175,7 +183,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
 }
 
 @Composable
-private fun SongRow(song: Song, artworkLoader: ArtworkLoader, onClick: () -> Unit) {
+private fun SongRow(song: Song, analysis: AnalysisStatus?, artworkLoader: ArtworkLoader, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -191,6 +199,7 @@ private fun SongRow(song: Song, artworkLoader: ArtworkLoader, onClick: () -> Uni
             Text(song.artist, fontSize = 14.sp, color = EveColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(12.dp))
+        LibraryAnalysisRing(status = analysis, modifier = Modifier.padding(end = 10.dp))
         Text(formatDuration(song.durationMs), fontSize = 13.sp, color = EveColors.TextSecondary)
     }
 }
