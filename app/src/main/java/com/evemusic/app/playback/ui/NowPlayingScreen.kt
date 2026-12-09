@@ -30,6 +30,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.evemusic.app.R
+import com.evemusic.app.analysis.domain.AnalysisStatus
+import com.evemusic.app.analysis.ui.NowPlayingAnalysisRing
 import com.evemusic.app.analysis.domain.EnergyMap
 import com.evemusic.app.seekbar.domain.SeekBarStyle
 import com.evemusic.app.settings.domain.PlayerBackground
@@ -48,6 +50,7 @@ fun NowPlayingScreen(
     energyMap: EnergyMap?,
     seekBarStyle: SeekBarStyle,
     background: PlayerBackground,
+    analysis: AnalysisStatus?,
     onClose: () -> Unit,
     onSettingsClick: () -> Unit,
     onPlayPause: () -> Unit,
@@ -66,9 +69,13 @@ fun NowPlayingScreen(
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                RoundIconButton(R.drawable.ic_chevron_down, stringResource(R.string.player_close), onClose)
-                RoundIconButton(R.drawable.ic_settings, stringResource(R.string.settings_title), onSettingsClick)
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    RoundIconButton(R.drawable.ic_chevron_down, stringResource(R.string.player_close), onClose)
+                    RoundIconButton(R.drawable.ic_settings, stringResource(R.string.settings_title), onSettingsClick)
+                }
+                // Where the section label used to be: the playing song's analysis progress.
+                NowPlayingAnalysisRing(status = analysis)
             }
             Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 GlowingCover(

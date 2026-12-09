@@ -45,6 +45,7 @@ fun EveApp(container: AppContainer) {
     val settings by container.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = Settings())
     val scope = rememberCoroutineScope()
     val energyMap by container.currentSongEnergy.map.collectAsStateWithLifecycle()
+    val analysisStatuses by container.libraryAnalyzer.statuses.collectAsStateWithLifecycle()
     val coverColor by rememberCoverColor(playback.currentSong?.contentUri, container.artworkLoader)
     val glow = rememberGlowFrame(
         playback = playback,
@@ -91,6 +92,7 @@ fun EveApp(container: AppContainer) {
                 energyMap = energyMap,
                 seekBarStyle = settings.seekBarStyle,
                 background = settings.playerBackground,
+                analysis = playback.currentSong?.let { analysisStatuses[it.id] },
                 onClose = { nowPlayingOpen = false },
                 onSettingsClick = { settingsOpen = true },
                 onPlayPause = player::togglePlayPause,

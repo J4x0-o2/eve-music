@@ -104,3 +104,10 @@ class LibraryAnalyzer(
         _statuses.update { it + (id to status) }
     }
 }
+
+/** How full the library's ring is for [status], or null when no ring is shown (ready, failed, unknown). */
+fun libraryRingProgress(status: AnalysisStatus?): Float? = when (status) {
+    AnalysisStatus.Pending -> 0f
+    is AnalysisStatus.Analyzing -> status.progress
+    AnalysisStatus.Ready, AnalysisStatus.Failed, null -> null
+}

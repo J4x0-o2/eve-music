@@ -15,8 +15,8 @@ Branch: `feat/analysis-progress` · Delivery: `ask-on-risk` (stacked-to-main cac
 
 | ID | Specs | Route | Status | Commit |
 |----|-------|-------|--------|--------|
-| T1 | S3 | inline | done | (this commit) — RED: LibraryAnalyzer unresolved; GREEN: 50/50; device: fresh install analyzes all 4 songs in background without playing; relaunch → 0 re-analyses |
-| T2 | S1, S2, S4 | inline | pending | |
+| T1 | S3 | inline | done | ae6d4cf — RED: LibraryAnalyzer unresolved; GREEN: 50/50; device: fresh install analyzes all 4 songs in background without playing; relaunch → 0 re-analyses |
+| T2 | S1, S2, S4 | inline | done | (this commit) — RED: libraryRingProgress unresolved; GREEN: 54/54; device: Library rings (ready none, analyzing filling, pending empty); Now Playing ring top center; playing Long Set B preempted Long Set A (order Canción, Deep, B, A, Neon, Warehouse); ring faded after ready and the energy bar switched to the real map |
 | T3 | S5 | inline | pending | |
 
 - T1 Background library analyzer: per-song status (pending / analyzing with progress / ready / failed), queue prioritizing the current song with preemption, decoder progress reporting; Now Playing glow reads maps from it.

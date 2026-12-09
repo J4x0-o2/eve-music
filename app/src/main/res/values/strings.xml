@@ -36,6 +36,9 @@
         <item quantity="other">%d songs</item>
     </plurals>
 
+    <string name="analysis_pending">Waiting to be analyzed</string>
+    <string name="analysis_progress">Analyzing, %d%%</string>
+
     <string name="player_play">Play</string>
     <string name="player_pause">Pause</string>
     <string name="player_next">Next</string>
