@@ -1,0 +1,79 @@
+package com.evemusic.app.app
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.evemusic.app.library.ui.LibraryScreen
+import com.evemusic.app.library.ui.LibraryViewModel
+import com.evemusic.app.playback.ui.MiniPlayer
+import com.evemusic.app.playback.ui.NowPlayingScreen
+
+/** Root of the UI: library with a floating mini player, and Now Playing sliding over it. */
+@Composable
+fun EveApp(container: AppContainer) {
+    val player = container.player
+    val playback by player.state.collectAsStateWithLifecycle()
+    var nowPlayingOpen by rememberSaveable { mutableStateOf(false) }
+    val libraryViewModel: LibraryViewModel = viewModel(
+        factory = viewModelFactory { initializer { LibraryViewModel(container.songRepository) } },
+    )
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        LibraryScreen(
+            viewModel = libraryViewModel,
+            artworkLoader = container.artworkLoader,
+            onSongClick = { song, visible ->
+                player.playQueue(visible, visible.indexOf(song).coerceAtLeast(0))
+                nowPlayingOpen = true
+            },
+            onSettingsClick = {},
+            contentPadding = PaddingValues(bottom = if (playback.currentSong != null) 96.dp else 0.dp),
+        )
+        MiniPlayer(
+            state = playback,
+            artworkLoader = container.artworkLoader,
+            onOpen = { nowPlayingOpen = true },
+            onPlayPause = player::togglePlayPause,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+        )
+        AnimatedVisibility(
+            visible = nowPlayingOpen && playback.currentSong != null,
+            enter = slideInVertically(tween(320)) { it },
+            exit = slideOutVertically(tween(280)) { it },
+        ) {
+            NowPlayingScreen(
+                state = playback,
+                artworkLoader = container.artworkLoader,
+                onClose = { nowPlayingOpen = false },
+                onSettingsClick = {},
+                onPlayPause = player::togglePlayPause,
+                onNext = player::skipToNext,
+                onPrevious = player::skipToPrevious,
+                onSeek = player::seekTo,
+            )
+        }
+    }
+    BackHandler(enabled = nowPlayingOpen) { nowPlayingOpen = false }
+}
