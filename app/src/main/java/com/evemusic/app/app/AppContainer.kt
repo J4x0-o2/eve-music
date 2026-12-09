@@ -10,6 +10,8 @@ import com.evemusic.app.library.data.MediaStoreSongRepository
 import com.evemusic.app.library.domain.SongRepository
 import com.evemusic.app.playback.data.MediaControllerPlayer
 import com.evemusic.app.playback.domain.Player
+import com.evemusic.app.settings.data.DataStoreSettingsRepository
+import com.evemusic.app.settings.domain.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,6 +22,7 @@ class AppContainer(context: Context) {
 
     val songRepository: SongRepository = MediaStoreSongRepository(context.contentResolver)
     val artworkLoader = ArtworkLoader(context.contentResolver)
+    val settingsRepository: SettingsRepository = DataStoreSettingsRepository(context)
     val player: Player = MediaControllerPlayer(context, appScope).also { it.connect() }
 
     /** Fed by the playback service's audio pipeline; read by the glow. */

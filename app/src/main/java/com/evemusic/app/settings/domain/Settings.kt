@@ -1,0 +1,52 @@
+package com.evemusic.app.settings.domain
+
+import com.evemusic.app.glow.domain.GlowColorMode
+import com.evemusic.app.seekbar.domain.SeekBarStyle
+import kotlinx.coroutines.flow.Flow
+
+/** How the Now Playing screen is backed. */
+enum class PlayerBackground {
+    /** Black with a radial wash of the glow color. The default. */
+    GRADIENT,
+
+    /** The cover art, enlarged and blurred, behind everything. */
+    BLUR,
+
+    /** The blurred cover fading into black toward the controls. */
+    GRADIENT_BLUR,
+}
+
+/** The user's preferences. Defaults: glow by intensity, Energy bar, Gradient background. */
+data class Settings(
+    val glowColorMode: GlowColorMode = GlowColorMode.BY_INTENSITY,
+    val seekBarStyle: SeekBarStyle = SeekBarStyle.ENERGY,
+    val playerBackground: PlayerBackground = PlayerBackground.GRADIENT,
+)
+
+/** Port: where preferences are kept. */
+interface SettingsRepository {
+    val settings: Flow<Settings>
+    suspend fun update(transform: (Settings) -> Settings)
+}
+
+/** Settings as stored: one string per choice. */
+data class EncodedSettings(val glow: String, val seekBar: String, val background: String)
+
+fun encodeSettings(settings: Settings) = EncodedSettings(
+    glow = settings.glowColorMode.name,
+    seekBar = settings.seekBarStyle.name,
+    background = settings.playerBackground.name,
+)
+
+/** Reads stored strings; anything missing or unknown keeps that setting's default. */
+fun decodeSettings(glow: String?, seekBar: String?, background: String?): Settings {
+    val defaults = Settings()
+    return Settings(
+        glowColorMode = enumOrNull<GlowColorMode>(glow) ?: defaults.glowColorMode,
+        seekBarStyle = enumOrNull<SeekBarStyle>(seekBar) ?: defaults.seekBarStyle,
+        playerBackground = enumOrNull<PlayerBackground>(background) ?: defaults.playerBackground,
+    )
+}
+
+private inline fun <reified E : Enum<E>> enumOrNull(name: String?): E? =
+    name?.let { value -> enumValues<E>().firstOrNull { it.name == value } }
