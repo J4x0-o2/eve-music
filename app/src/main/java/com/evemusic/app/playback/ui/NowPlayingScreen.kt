@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import com.evemusic.app.R
 import com.evemusic.app.analysis.domain.EnergyMap
 import com.evemusic.app.seekbar.domain.SeekBarStyle
+import com.evemusic.app.settings.domain.PlayerBackground
 import com.evemusic.app.seekbar.ui.SeekBar
 import com.evemusic.app.library.data.ArtworkLoader
 import com.evemusic.app.glow.ui.GlowFrame
@@ -46,6 +47,7 @@ fun NowPlayingScreen(
     glow: State<GlowFrame>,
     energyMap: EnergyMap?,
     seekBarStyle: SeekBarStyle,
+    background: PlayerBackground,
     onClose: () -> Unit,
     onSettingsClick: () -> Unit,
     onPlayPause: () -> Unit,
@@ -54,48 +56,50 @@ fun NowPlayingScreen(
     onSeek: (Long) -> Unit,
 ) {
     val song = state.currentSong ?: return
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(EveColors.Background)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            RoundIconButton(R.drawable.ic_chevron_down, stringResource(R.string.player_close), onClose)
-            RoundIconButton(R.drawable.ic_settings, stringResource(R.string.settings_title), onSettingsClick)
-        }
-        Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-            GlowingCover(
-                contentUri = song.contentUri,
-                artworkLoader = artworkLoader,
-                frame = glow,
-                coverSize = 300.dp,
-                cornerRadius = 28.dp,
-                glowMargin = 72.dp,
+    Box(modifier = Modifier.fillMaxSize()) {
+        PlayerBackdrop(background = background, contentUri = song.contentUri, artworkLoader = artworkLoader, glow = glow)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                RoundIconButton(R.drawable.ic_chevron_down, stringResource(R.string.player_close), onClose)
+                RoundIconButton(R.drawable.ic_settings, stringResource(R.string.settings_title), onSettingsClick)
+            }
+            Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                GlowingCover(
+                    contentUri = song.contentUri,
+                    artworkLoader = artworkLoader,
+                    frame = glow,
+                    coverSize = 300.dp,
+                    cornerRadius = 28.dp,
+                    glowMargin = 72.dp,
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(song.title, fontSize = 24.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(song.artist, fontSize = 17.sp, color = EveColors.TextTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            SeekBar(
+                style = seekBarStyle,
+                energyMap = energyMap,
+                progress = state.progress,
+                positionMs = state.positionMs,
+                durationMs = state.durationMs,
+                onSeek = onSeek,
             )
+            PlayerControls(
+                isPlaying = state.isPlaying,
+                onPrevious = onPrevious,
+                onPlayPause = onPlayPause,
+                onNext = onNext,
+            )
+            Spacer(Modifier.height(8.dp))
         }
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(song.title, fontSize = 24.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(song.artist, fontSize = 17.sp, color = EveColors.TextTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        SeekBar(
-            style = seekBarStyle,
-            energyMap = energyMap,
-            progress = state.progress,
-            positionMs = state.positionMs,
-            durationMs = state.durationMs,
-            onSeek = onSeek,
-        )
-        PlayerControls(
-            isPlaying = state.isPlaying,
-            onPrevious = onPrevious,
-            onPlayPause = onPlayPause,
-            onNext = onNext,
-        )
-        Spacer(Modifier.height(8.dp))
     }
 }
 

@@ -3,7 +3,9 @@ package com.evemusic.app.app
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -22,11 +25,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.evemusic.app.glow.domain.GlowColorMode
 import com.evemusic.app.glow.ui.rememberCoverColor
 import com.evemusic.app.glow.ui.rememberGlowFrame
 import com.evemusic.app.library.ui.LibraryScreen
-import com.evemusic.app.seekbar.domain.SeekBarStyle
+import com.evemusic.app.settings.domain.Settings
+import com.evemusic.app.settings.ui.SettingsScreen
+import kotlinx.coroutines.launch
 import com.evemusic.app.library.ui.LibraryViewModel
 import com.evemusic.app.playback.ui.MiniPlayer
 import com.evemusic.app.playback.ui.NowPlayingScreen
@@ -37,13 +41,16 @@ fun EveApp(container: AppContainer) {
     val player = container.player
     val playback by player.state.collectAsStateWithLifecycle()
     var nowPlayingOpen by rememberSaveable { mutableStateOf(false) }
+    var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    val settings by container.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = Settings())
+    val scope = rememberCoroutineScope()
     val energyMap by container.currentSongEnergy.map.collectAsStateWithLifecycle()
     val coverColor by rememberCoverColor(playback.currentSong?.contentUri, container.artworkLoader)
     val glow = rememberGlowFrame(
         playback = playback,
         energyMap = energyMap,
         pulse = container.liveAudioPulse.pulse,
-        colorMode = GlowColorMode.BY_INTENSITY,
+        colorMode = settings.glowColorMode,
         coverColor = coverColor,
     )
     val libraryViewModel: LibraryViewModel = viewModel(
@@ -58,7 +65,7 @@ fun EveApp(container: AppContainer) {
                 player.playQueue(visible, visible.indexOf(song).coerceAtLeast(0))
                 nowPlayingOpen = true
             },
-            onSettingsClick = {},
+            onSettingsClick = { settingsOpen = true },
             contentPadding = PaddingValues(bottom = if (playback.currentSong != null) 96.dp else 0.dp),
         )
         MiniPlayer(
@@ -82,15 +89,31 @@ fun EveApp(container: AppContainer) {
                 artworkLoader = container.artworkLoader,
                 glow = glow,
                 energyMap = energyMap,
-                seekBarStyle = SeekBarStyle.ENERGY,
+                seekBarStyle = settings.seekBarStyle,
+                background = settings.playerBackground,
                 onClose = { nowPlayingOpen = false },
-                onSettingsClick = {},
+                onSettingsClick = { settingsOpen = true },
                 onPlayPause = player::togglePlayPause,
                 onNext = player::skipToNext,
                 onPrevious = player::skipToPrevious,
                 onSeek = player::seekTo,
             )
         }
+        AnimatedVisibility(
+            visible = settingsOpen,
+            enter = slideInHorizontally(tween(300)) { it },
+            exit = slideOutHorizontally(tween(260)) { it },
+        ) {
+            val library by libraryViewModel.state.collectAsStateWithLifecycle()
+            SettingsScreen(
+                settings = settings,
+                songCount = library.totalSongs,
+                onBack = { settingsOpen = false },
+                onChange = { transform -> scope.launch { container.settingsRepository.update(transform) } },
+                onRescan = libraryViewModel::refresh,
+            )
+        }
     }
-    BackHandler(enabled = nowPlayingOpen) { nowPlayingOpen = false }
+    BackHandler(enabled = nowPlayingOpen && !settingsOpen) { nowPlayingOpen = false }
+    BackHandler(enabled = settingsOpen) { settingsOpen = false }
 }
