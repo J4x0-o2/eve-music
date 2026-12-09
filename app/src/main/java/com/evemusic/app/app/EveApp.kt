@@ -54,7 +54,7 @@ fun EveApp(container: AppContainer) {
         coverColor = coverColor,
     )
     val libraryViewModel: LibraryViewModel = viewModel(
-        factory = viewModelFactory { initializer { LibraryViewModel(container.songRepository) } },
+        factory = viewModelFactory { initializer { LibraryViewModel(container.songRepository, container.libraryAnalyzer) } },
     )
 
     Box(modifier = Modifier.fillMaxSize()) {

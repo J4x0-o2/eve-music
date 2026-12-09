@@ -2,6 +2,8 @@ package com.evemusic.app.library.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.evemusic.app.analysis.domain.AnalysisStatus
+import com.evemusic.app.analysis.domain.LibraryAnalyzer
 import com.evemusic.app.library.domain.Song
 import com.evemusic.app.library.domain.SongRepository
 import com.evemusic.app.library.domain.searchSongs
@@ -19,7 +21,13 @@ data class LibraryUiState(
     val songs: List<Song> = emptyList(),
 )
 
-class LibraryViewModel(private val repository: SongRepository) : ViewModel() {
+class LibraryViewModel(
+    private val repository: SongRepository,
+    private val analyzer: LibraryAnalyzer,
+) : ViewModel() {
+
+    /** Analysis state of every song, for the progress rings. */
+    val analysis: StateFlow<Map<Long, AnalysisStatus>> = analyzer.statuses
 
     private val allSongs = MutableStateFlow<List<Song>>(emptyList())
     private val query = MutableStateFlow("")
@@ -32,8 +40,10 @@ class LibraryViewModel(private val repository: SongRepository) : ViewModel() {
     fun refresh() {
         viewModelScope.launch {
             loading.value = true
-            allSongs.value = repository.loadSongs()
+            val songs = repository.loadSongs()
+            allSongs.value = songs
             loading.value = false
+            analyzer.submitLibrary(songs)
         }
     }
 

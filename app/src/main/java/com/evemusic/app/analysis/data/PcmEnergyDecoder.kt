@@ -17,7 +17,7 @@ import java.nio.ByteOrder
  */
 class PcmEnergyDecoder(private val context: Context) {
 
-    suspend fun rmsWindows(contentUri: String, windowMs: Int): FloatArray {
+    suspend fun rmsWindows(contentUri: String, windowMs: Int, onProgress: (Float) -> Unit = {}): FloatArray {
         val extractor = MediaExtractor()
         try {
             extractor.setDataSource(context, contentUri.toUri(), null)
@@ -30,7 +30,7 @@ class PcmEnergyDecoder(private val context: Context) {
             try {
                 codec.configure(format, null, null, 0)
                 codec.start()
-                return drain(extractor, codec, format, windowMs)
+                return drain(extractor, codec, format, windowMs, onProgress)
             } finally {
                 codec.stop()
                 codec.release()
@@ -40,7 +40,15 @@ class PcmEnergyDecoder(private val context: Context) {
         }
     }
 
-    private suspend fun drain(extractor: MediaExtractor, codec: MediaCodec, format: MediaFormat, windowMs: Int): FloatArray {
+    private suspend fun drain(
+        extractor: MediaExtractor,
+        codec: MediaCodec,
+        format: MediaFormat,
+        windowMs: Int,
+        onProgress: (Float) -> Unit,
+    ): FloatArray {
+        val durationUs = if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION) else 0L
+        var reportedPercent = -1
         var sampleRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
         var channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
         var floatPcm = false
@@ -62,6 +70,13 @@ class PcmEnergyDecoder(private val context: Context) {
                         inputDone = true
                     } else {
                         codec.queueInputBuffer(inIndex, 0, size, extractor.sampleTime, 0)
+                        if (durationUs > 0) {
+                            val percent = (extractor.sampleTime * 100 / durationUs).toInt().coerceIn(0, 100)
+                            if (percent > reportedPercent) {
+                                reportedPercent = percent
+                                onProgress(percent / 100f)
+                            }
+                        }
                         extractor.advance()
                     }
                 }
