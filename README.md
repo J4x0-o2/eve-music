@@ -1,6 +1,6 @@
 # Eve Music
 
-**Version 0.1.0** · [Versioning](#versioning)
+**Version 0.2.0** · [Versioning](#versioning)
 
 An Android music player for local files whose cover art glows with the music: it builds up during build-ups and bursts at drops. Designed for electronic sets, adaptable to any genre.
 
@@ -42,5 +42,6 @@ The version lives in `app/build.gradle.kts` (`versionName`, plus `versionCode`, 
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.2.0 | 2026-12-09 | The whole library is analyzed in the background, one song at a time, with the playing song first; a progress ring shows each song's analysis in the Library and on Now Playing. Energy maps persist in internal storage across launches. |
 | 0.1.0 | 2026-12-09 | First MVP: local library with search, background playback with system media controls, energy analysis (build-ups, drops, breakdowns), intensity-driven cover glow, Energy and Wave progress bars, settings for glow color, progress bar and player background. |
 

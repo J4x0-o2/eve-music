@@ -16,8 +16,8 @@ Branch: `feat/analysis-progress` · Delivery: `ask-on-risk` (stacked-to-main cac
 | ID | Specs | Route | Status | Commit |
 |----|-------|-------|--------|--------|
 | T1 | S3 | inline | done | ae6d4cf — RED: LibraryAnalyzer unresolved; GREEN: 50/50; device: fresh install analyzes all 4 songs in background without playing; relaunch → 0 re-analyses |
-| T2 | S1, S2, S4 | inline | done | (this commit) — RED: libraryRingProgress unresolved; GREEN: 54/54; device: Library rings (ready none, analyzing filling, pending empty); Now Playing ring top center; playing Long Set B preempted Long Set A (order Canción, Deep, B, A, Neon, Warehouse); ring faded after ready and the energy bar switched to the real map |
-| T3 | S5 | inline | pending | |
+| T2 | S1, S2, S4 | inline | done | 2685a61 — RED: libraryRingProgress unresolved; GREEN: 54/54; device: Library rings (ready none, analyzing filling, pending empty); Now Playing ring top center; playing Long Set B preempted Long Set A (order Canción, Deep, B, A, Neon, Warehouse); ring faded after ready and the energy bar switched to the real map |
+| T3 | S5 | inline | done | commit "chore(release): 0.2.0" — versionCode 2, versionName 0.2.0, README history; release APK smoke-tested (rings in library, no crashes) |
 
 - T1 Background library analyzer: per-song status (pending / analyzing with progress / ready / failed), queue prioritizing the current song with preemption, decoder progress reporting; Now Playing glow reads maps from it.
 - T2 Progress ring UI in Library rows and Now Playing top center.
@@ -28,3 +28,4 @@ Branch: `feat/analysis-progress` · Delivery: `ask-on-risk` (stacked-to-main cac
 - L1 (2026-12-09): "Neceitamos saber cuando una canción está siendo escaneada, y cuando ya esté lista. Para eso pienso en usar un aro que se vaya  a medida que el escaneo de la app se vaya completando, esto puede ir a la izquierda del tiempo de la canción en la pantalla library y en donde iban las etiquetas que te pedí quitar al principio."
 - L2 (2026-12-09): Scan scope answer: "Toda la biblioteca en 2º plano (Recomendado)".
 - L3 (2026-12-09): User asked whether scans survive reopening the app ("cuando hablas de caché pienso en el de la app"). Answer: maps live in internal storage `files/energy/` (not Android's cache dir); they survive restarts and "clear cache", only "clear storage"/uninstall removes them. Verified: relaunch → 0 re-analyses. Renamed `cacheDir` → `storageDir` to avoid the confusion. Test note: `advanceUntilIdle` ignores `backgroundScope`, so tests advance the virtual clock explicitly.
+- L4 (2026-12-09): All tasks done; 54 unit tests green. Not pushed: push, PR and Drive upload await the user.
