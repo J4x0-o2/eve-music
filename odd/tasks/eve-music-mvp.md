@@ -1,0 +1,49 @@
+# Eve Music — MVP
+
+Objective: build the MVP of Eve Music, an Android local-music player whose cover art glows with the music's intensity.
+Branch: `feat/mvp` · Delivery: `ask-on-risk` · Test runner: `./gradlew testDebugUnitTest` (JUnit 4), device checks on AVD `Eve_Pixel7_API36`.
+Design reference: https://claude.ai/artifact/HBhHHog5u4yeqTU6XVZ3TW (page "UI MVP").
+
+## Specs
+
+- **S1 Concept.** "es un reproductor de música android, que va a tener una particularidad unica, y es que al momento de reproducir las canciones desde su caratula emane brillo o un resplandor en los momentos en los que la cancion sube de nota o estalla, pensado más para sets de musica electronica que tiene varios de estos, pero que al final se adapte a cualquier genero, dependiendo de la intensidad y estructura de la cancion."
+- **S2 Source.** "Solo, archivos locales".
+- **S3 Stack.** "Kotlin nativo" (Kotlin + Jetpack Compose + Material 3 + Media3). minSdk 33 (Android 13), accepted: "Si".
+- **S4 Analysis.** Hybrid, accepted: "EN ese caso, el hibrido está bien" — pre-analysis builds an energy map (build-ups, drops, breakdowns) so the glow can anticipate a drop; real-time analysis adds the beat pulse on top.
+- **S5 Glow color.** "C, el color por intesidad toda la vida." (cool blue when calm → violet/pink in build-ups → amber → white-hot at the drop peak). Plus: "Agreguemos que a modo de preferencia se pueda configurar si usar el estilo del brilo segun el color de la caratula o segun el color por intesidad." Default: by intensity.
+- **S6 MVP scope.** "Con el minimo está bien." — scan device music, song list with simple search, Now Playing screen with the glow, background playback with system media notification / lock-screen controls.
+- **S7 Look.** "Pienso utilizar material UI con estilo premium parecido al de apple, con bordes redondeados." (Material 3 in Compose.) "Solo modo oscuro, el modo claro no me gusta nada".
+- **S8 Progress bar.** "en vez de una barra tipica de tiempo de la canción sean dos estilos seleccionables de acuerdo al gusto: 1, el estilo que utilizas en el canvas me encanta con esa barra que sube gradual y va cambiando de color y un estilo de onda [...] como está, pero esta lleva un color fijo sin la función de la anterior." Wave = symmetric waveform of rounded vertical bars (reference image), played part in a fixed color.
+- **S9 Player background.** "en la configuración establezcamos tres temas de presentaicon de la pantalla de reproducción, gradient, blur y gradient blur. Gradient by deafult."
+- **S10 No section labels.** Now Playing does not show the track section ("no es necesario que especifique el momento del track").
+- **S11 Mini player glow.** "El reproductor aquí tambien debe mantener el brillo." (Library mini player glows too.)
+- **S12 Name.** "Para el nombre usemos Eve music, completo pero para la etiqueta que sea solo Eve".
+- **S13 Notification.** System-rendered media controls (Android 13+): only actions and artwork are controllable; custom progress bars live in-app only.
+
+## Tasks
+
+| ID | Specs | Route | Status | Commit |
+|----|-------|-------|--------|--------|
+| T0 | S3, S7, S12 | inline | done | 511fa83 |
+| T1 | S2, S6 | inline | done | (this commit) — RED: searchSongs unresolved; GREEN: 6/6 SongSearchTest; device: permission prompt, 4 songs with art, "cancio" → Canción del Sol |
+| T2 | S6, S13 | inline | pending | |
+| T3 | S1, S4 | inline | pending | |
+| T4 | S1, S5, S10, S11 | inline | pending | |
+| T5 | S8 | inline | pending | |
+| T6 | S5, S8, S9 | inline | pending | |
+
+- T0 Project scaffold (Compose, dark theme, name/label).
+- T1 Library: audio permission, MediaStore scan, song list with search (UI per design).
+- T2 Playback: Media3 ExoPlayer + MediaSessionService (background, system notification), mini player, Now Playing controls.
+- T3 Analysis: offline energy map (decode → RMS/onset frames → build-up/drop/breakdown detection) cached per song; real-time beat pulse.
+- T4 Glow: AGSL glow on cover art driven by energy; intensity color ramp and cover-palette mode; mini player glow.
+- T5 Progress bars: Energy and Wave styles.
+- T6 Settings: DataStore preferences (glow color, progress bar, player background) and the three player backgrounds.
+
+Architecture: screaming, feature-first packages (`library`, `playback`, `analysis`, `glow`, `settings`), each with `domain` (pure Kotlin, unit-tested) and `data`/`ui` adapters; manual DI through an `AppContainer`.
+
+## Log
+
+- L1 (2026-12-09): "Vamos a crear un nuevo proyecto, es un reproductor de música android, que va a tener una particularidad unica, y es que al momento de reproducir las canciones desde su caratula emane brillo o un resplandor en los momentos en los que la cancion sube de nota o estalla, pensado más para sets de musica electronica que tiene varios de estos, pero que al final se adapte a cualquier genero, dependiendo de la intensidad y estructura de la cancion. Vamos a definir todo primero antes de la contruccion. Hazme las preguntas necesarias rey"
+- L2 (2026-12-09): "Si, ayudame con los pendientes y empezamos con la construcción de la app" — construction starts with T1.
+- L3 (2026-12-09): T1 done. Test tracks generated with ffmpeg (64 s: intro 0-8, build-up 8-24, drop 24-40, breakdown 40-48, outro) pushed to the emulator's /sdcard/Music; reuse them for T3. Next: T2 playback.
