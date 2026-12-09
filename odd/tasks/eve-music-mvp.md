@@ -28,8 +28,8 @@ Design reference: https://claude.ai/artifact/HBhHHog5u4yeqTU6XVZ3TW (page "UI MV
 | T1 | S2, S6 | inline | done | a5dbf59 — RED: searchSongs unresolved; GREEN: 6/6 SongSearchTest; device: permission prompt, 4 songs with art, "cancio" → Canción del Sol |
 | T2 | S6, S13 | inline | done | a8c3c5a — RED: PlaybackState unresolved; GREEN: 10/10 tests; device: PLAYING in media_session, mini player, transport notification with art while app in background |
 | T3 | S1, S4 | inline | done | b47f90c — RED: domain unresolved, then kick-driven track not detected (device bug reproduced); GREEN: 25/25; device: 4 tracks → BUILD_UP 9.65-24.15, DROP 24.15-40.05, BREAKDOWN 40.05-48.2 s, ~1.8 s per minute of audio |
-| T4 | S1, S5, S10, S11 | inline | done | (this commit) — RED: glow domain unresolved; GREEN: 34/34; device: intro faint blue → build-up warm → drop white-hot core → breakdown off; mini player halo; live pulse varies edge pixel 10-21 during intro |
-| T5 | S8 | inline | pending | |
+| T4 | S1, S5, S10, S11 | inline | done | 89433ec — RED: glow domain unresolved; GREEN: 34/34; device: intro faint blue → build-up warm → drop white-hot core → breakdown off; mini player halo; live pulse varies edge pixel 10-21 during intro |
+| T5 | S8 | inline | done | (this commit) — RED: seekbar domain unresolved; GREEN: 39/39; device: Energy bar shows song structure with heat colors, tap at 75% → 47.99 s. Wave drawn but device-checked in T6 |
 | T6 | S5, S8, S9 | inline | pending | |
 
 - T0 Project scaffold (Compose, dark theme, name/label).
