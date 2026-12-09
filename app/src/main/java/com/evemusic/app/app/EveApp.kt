@@ -26,6 +26,7 @@ import com.evemusic.app.glow.domain.GlowColorMode
 import com.evemusic.app.glow.ui.rememberCoverColor
 import com.evemusic.app.glow.ui.rememberGlowFrame
 import com.evemusic.app.library.ui.LibraryScreen
+import com.evemusic.app.seekbar.domain.SeekBarStyle
 import com.evemusic.app.library.ui.LibraryViewModel
 import com.evemusic.app.playback.ui.MiniPlayer
 import com.evemusic.app.playback.ui.NowPlayingScreen
@@ -80,6 +81,8 @@ fun EveApp(container: AppContainer) {
                 state = playback,
                 artworkLoader = container.artworkLoader,
                 glow = glow,
+                energyMap = energyMap,
+                seekBarStyle = SeekBarStyle.ENERGY,
                 onClose = { nowPlayingOpen = false },
                 onSettingsClick = {},
                 onPlayPause = player::togglePlayPause,
