@@ -25,7 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.evemusic.app.glow.ui.rememberCoverColor
+import com.evemusic.app.glow.ui.rememberCoverColors
 import com.evemusic.app.glow.ui.rememberGlowFrame
 import com.evemusic.app.library.ui.LibraryScreen
 import com.evemusic.app.settings.domain.Settings
@@ -46,13 +46,14 @@ fun EveApp(container: AppContainer) {
     val scope = rememberCoroutineScope()
     val energyMap by container.currentSongEnergy.map.collectAsStateWithLifecycle()
     val analysisStatuses by container.libraryAnalyzer.statuses.collectAsStateWithLifecycle()
-    val coverColor by rememberCoverColor(playback.currentSong?.contentUri, container.artworkLoader)
+    val coverColors by rememberCoverColors(playback.currentSong?.contentUri, container.artworkLoader)
     val glow = rememberGlowFrame(
         playback = playback,
         energyMap = energyMap,
         pulse = container.liveAudioPulse.pulse,
+        spectrum = { container.liveAudioPulse.spectrum },
         colorMode = settings.glowColorMode,
-        coverColor = coverColor,
+        coverColors = coverColors,
     )
     val libraryViewModel: LibraryViewModel = viewModel(
         factory = viewModelFactory { initializer { LibraryViewModel(container.songRepository, container.libraryAnalyzer) } },

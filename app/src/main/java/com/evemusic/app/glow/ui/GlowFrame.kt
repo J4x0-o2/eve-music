@@ -10,6 +10,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import com.evemusic.app.analysis.domain.BandSmoother
 import com.evemusic.app.analysis.domain.EnergyMap
 import com.evemusic.app.glow.domain.GlowColorMode
 import com.evemusic.app.glow.domain.GlowSmoother
@@ -18,8 +19,19 @@ import com.evemusic.app.glow.domain.heatColor
 import com.evemusic.app.playback.domain.PlaybackState
 import kotlinx.coroutines.flow.StateFlow
 
-/** The glow to draw on one frame: [color] at the hot core next to the cover, [haloColor] in the wide halo. */
-data class GlowFrame(val intensity: Float, val color: Color, val haloColor: Color = color) {
+/**
+ * The glow to draw on one frame: [color] at the hot core next to the cover, [haloColor] in
+ * the wide halo. The reactive edge uses [bands] (live spectrum, lows first, 0..1),
+ * [lowColor] where the lows show (the sides) and [highColor] where the highs show (top and bottom).
+ */
+data class GlowFrame(
+    val intensity: Float,
+    val color: Color,
+    val haloColor: Color = color,
+    val bands: FloatArray = FloatArray(0),
+    val lowColor: Color = color,
+    val highColor: Color = color,
+) {
     companion object {
         val Rest = GlowFrame(0f, Color(heatColor(0f)))
     }
@@ -39,17 +51,20 @@ fun rememberGlowFrame(
     playback: PlaybackState,
     energyMap: EnergyMap?,
     pulse: StateFlow<Float>,
+    spectrum: () -> FloatArray,
     colorMode: GlowColorMode,
-    coverColor: Color?,
+    coverColors: CoverColors?,
 ): State<GlowFrame> {
     val frame = remember { mutableStateOf(GlowFrame.Rest) }
     val currentPlayback by rememberUpdatedState(playback)
     val currentMap by rememberUpdatedState(energyMap)
     val currentMode by rememberUpdatedState(colorMode)
-    val currentCoverColor by rememberUpdatedState(coverColor)
+    val currentCoverColors by rememberUpdatedState(coverColors)
+    val currentSpectrum by rememberUpdatedState(spectrum)
 
     LaunchedEffect(pulse) {
         val smoother = GlowSmoother()
+        val bandSmoother = BandSmoother()
         var lastFrameNanos = 0L
         var anchorPositionMs = -1L
         var anchorNanos = 0L
@@ -65,11 +80,29 @@ fun rememberGlowFrame(
                 val dt = if (lastFrameNanos == 0L) 1f / 60f else ((now - lastFrameNanos) / 1e9f).coerceAtMost(0.1f)
                 lastFrameNanos = now
                 val intensity = smoother.step(target, dt)
-                val cover = currentCoverColor.takeIf { currentMode == GlowColorMode.FROM_COVER_ART }
+                val live = currentSpectrum()
+                // Paused: the edge settles instead of freezing on the last spectrum.
+                val bands = bandSmoother.step(if (state.isPlaying) live else FloatArray(live.size), dt)
+                val cover = currentCoverColors.takeIf { currentMode == GlowColorMode.FROM_COVER_ART }
+                val whiten = intensity * intensity * 0.35f
                 frame.value = if (cover != null) {
-                    GlowFrame(intensity, color = lerp(cover, Color.White, intensity * intensity * 0.35f), haloColor = cover)
+                    GlowFrame(
+                        intensity,
+                        color = lerp(cover.low, Color.White, whiten),
+                        haloColor = cover.low,
+                        bands = bands,
+                        lowColor = lerp(cover.low, Color.White, whiten),
+                        highColor = lerp(cover.high, Color.White, whiten),
+                    )
                 } else {
-                    GlowFrame(intensity, color = Color(heatColor(intensity)), haloColor = Color(heatColor(minOf(intensity, HALO_MAX_HEAT))))
+                    GlowFrame(
+                        intensity,
+                        color = Color(heatColor(intensity)),
+                        haloColor = Color(heatColor(minOf(intensity, HALO_MAX_HEAT))),
+                        bands = bands,
+                        lowColor = Color(heatColor(intensity * 0.85f)),
+                        highColor = Color(heatColor(minOf(1f, intensity + 0.2f))),
+                    )
                 }
             }
         }

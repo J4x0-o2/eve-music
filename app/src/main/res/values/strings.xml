@@ -19,7 +19,7 @@
     <string name="settings_glow_by_intensity">By intensity</string>
     <string name="settings_glow_from_cover">From cover art</string>
     <string name="settings_glow_by_intensity_help">Cool blue when calm, warm in build-ups, white-hot at the peak of a drop.</string>
-    <string name="settings_glow_from_cover_help">The glow takes the most vibrant color of each cover. Intensity only changes size and brightness.</string>
+    <string name="settings_glow_from_cover_help">The glow takes two colors from each cover: one for the lows on the sides, one for the highs on top and bottom.</string>
     <string name="settings_player_background">Player background</string>
     <string name="settings_background_gradient">Gradient</string>
     <string name="settings_background_blur">Blur</string>

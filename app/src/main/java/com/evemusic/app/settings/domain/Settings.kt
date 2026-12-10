@@ -16,9 +16,9 @@ enum class PlayerBackground {
     GRADIENT_BLUR,
 }
 
-/** The user's preferences. Defaults: glow by intensity, Energy bar, Gradient background. */
+/** The user's preferences. Defaults: glow from cover art, Energy bar, Gradient background. */
 data class Settings(
-    val glowColorMode: GlowColorMode = GlowColorMode.BY_INTENSITY,
+    val glowColorMode: GlowColorMode = GlowColorMode.FROM_COVER_ART,
     val seekBarStyle: SeekBarStyle = SeekBarStyle.ENERGY,
     val playerBackground: PlayerBackground = PlayerBackground.GRADIENT,
 )

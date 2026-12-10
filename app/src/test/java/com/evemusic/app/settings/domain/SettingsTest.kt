@@ -8,9 +8,9 @@ import org.junit.Test
 class SettingsTest {
 
     @Test
-    fun `defaults are glow by intensity, energy bar and gradient background`() {
+    fun `defaults are glow from cover art, energy bar and gradient background`() {
         val defaults = Settings()
-        assertEquals(GlowColorMode.BY_INTENSITY, defaults.glowColorMode)
+        assertEquals(GlowColorMode.FROM_COVER_ART, defaults.glowColorMode)
         assertEquals(SeekBarStyle.ENERGY, defaults.seekBarStyle)
         assertEquals(PlayerBackground.GRADIENT, defaults.playerBackground)
     }
