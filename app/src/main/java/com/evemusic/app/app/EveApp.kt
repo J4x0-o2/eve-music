@@ -94,6 +94,8 @@ fun EveApp(container: AppContainer) {
                 seekBarStyle = settings.seekBarStyle,
                 background = settings.playerBackground,
                 analysis = playback.currentSong?.let { analysisStatuses[it.id] },
+                foreground = !settingsOpen,
+                dropFlash = settings.dropFlash,
                 onClose = { nowPlayingOpen = false },
                 onSettingsClick = { settingsOpen = true },
                 onPlayPause = player::togglePlayPause,

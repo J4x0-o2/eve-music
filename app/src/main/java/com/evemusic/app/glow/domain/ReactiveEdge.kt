@@ -79,8 +79,6 @@ fun bandLevelAt(bands: FloatArray, t: Float): Float {
 }
 
 private const val NEEDLE_REST = 0.04f
-private const val BAR_REST = 0.03f
-private const val BAR_REACH = 0.75f
 
 /**
  * How far one needle rises out of the edge, up to [maxSpike]. Grows with the [level] of its
@@ -90,12 +88,6 @@ private const val BAR_REACH = 0.75f
 fun needleLength(level: Float, intensity: Float, index: Int, maxSpike: Float): Float {
     val height = 0.5f + 0.5f * tipHeight(index)
     val reach = NEEDLE_REST + (1f - NEEDLE_REST) * level.coerceIn(0f, 1f).pow(1.6f) * height
-    return maxSpike * reach * reactToIntensity(intensity)
-}
-
-/** How long one equalizer bar is, up to [maxSpike]; always a short stub when silent. */
-fun barLength(level: Float, intensity: Float, maxSpike: Float): Float {
-    val reach = BAR_REST + BAR_REACH * level.coerceIn(0f, 1f).pow(1.3f)
     return maxSpike * reach * reactToIntensity(intensity)
 }
 

@@ -14,8 +14,11 @@ import androidx.compose.ui.graphics.toArgb
 import com.evemusic.app.analysis.domain.BandSmoother
 import com.evemusic.app.analysis.domain.EnergyMap
 import com.evemusic.app.analysis.domain.LiveTimeline
+import com.evemusic.app.glow.domain.DropLight
 import com.evemusic.app.glow.domain.GlowColorMode
+import com.evemusic.app.glow.domain.dropLight
 import com.evemusic.app.glow.domain.GlowSmoother
+import com.evemusic.app.glow.domain.PulseWaves
 import com.evemusic.app.glow.domain.glowTarget
 import com.evemusic.app.glow.domain.coverHeatColor
 import com.evemusic.app.glow.domain.heatColor
@@ -25,6 +28,9 @@ import com.evemusic.app.playback.domain.PlaybackState
  * The glow to draw on one frame: [color] at the hot core next to the cover, [haloColor] in
  * the wide halo. The reactive edge uses [bands] (live spectrum, lows first, 0..1),
  * [lowColor] where the lows show (the sides) and [highColor] where the highs show (top and bottom).
+ * During drops, [beams] lights the white beams behind the cover and [flash] brightens the
+ * screen (both 0..1), [strobe] blinks it white; [timeSeconds] keeps the beams moving.
+ * [pulse] is the live beat (0..1) and [waves] the kicks' waves of light for the Pulse edge.
  */
 data class GlowFrame(
     val intensity: Float,
@@ -33,6 +39,13 @@ data class GlowFrame(
     val bands: FloatArray = FloatArray(0),
     val lowColor: Color = color,
     val highColor: Color = color,
+    val beams: Float = 0f,
+    val flash: Float = 0f,
+    val timeSeconds: Float = 0f,
+    val strobe: Boolean = false,
+    val pulse: Float = 0f,
+    val waves: List<PulseWaves.Wave> = emptyList(),
+    val waveLifeSeconds: Float = 1f,
 ) {
     companion object {
         val Rest = GlowFrame(0f, Color(heatColor(0f)))
@@ -67,6 +80,9 @@ fun rememberGlowFrame(
     LaunchedEffect(Unit) {
         val smoother = GlowSmoother()
         val bandSmoother = BandSmoother()
+        // Beams land at once with the drop and fade briefly when it ends.
+        val beamSmoother = GlowSmoother(attackPerSecond = 60f, releasePerSecond = 5f)
+        val pulseWaves = PulseWaves()
         var lastFrameNanos = 0L
         var anchorPositionMs = -1L
         var anchorNanos = 0L
@@ -88,7 +104,12 @@ fun rememberGlowFrame(
                 val coverColors = currentCoverColors
                 val cover = coverColors.takeIf { currentMode == GlowColorMode.FROM_COVER_ART }
                 val whiten = intensity * intensity * 0.35f
-                frame.value = if (cover == null && coverColors != null) {
+                val light = if (state.isPlaying) dropLight(currentMap, positionMs, liveFrame?.pulse ?: 0f) else DropLight.Off
+                val beams = beamSmoother.step(light.beams, dt)
+                val time = ((now / 1_000_000L) % 600_000L) / 1000f
+                val pulse = liveFrame?.pulse ?: 0f
+                val waves = pulseWaves.step(pulse, dt)
+                val colored = if (cover == null && coverColors != null) {
                     // By intensity, from the cover: its own color when calm, contrast as it rises.
                     val base = coverColors.low.toArgb()
                     val accent = coverColors.high.toArgb()
@@ -120,6 +141,16 @@ fun rememberGlowFrame(
                         highColor = Color(heatColor(minOf(1f, intensity + 0.2f))),
                     )
                 }
+                // Drop light and pulse apply whatever the color mode.
+                frame.value = colored.copy(
+                    beams = beams,
+                    flash = light.flash,
+                    timeSeconds = time,
+                    strobe = light.strobe,
+                    pulse = pulse,
+                    waves = waves,
+                    waveLifeSeconds = pulseWaves.lifeSeconds,
+                )
             }
         }
     }
