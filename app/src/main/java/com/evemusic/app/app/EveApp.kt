@@ -50,8 +50,7 @@ fun EveApp(container: AppContainer) {
     val glow = rememberGlowFrame(
         playback = playback,
         energyMap = energyMap,
-        pulse = container.liveAudioPulse.pulse,
-        spectrum = { container.liveAudioPulse.spectrum },
+        live = container.liveAudioPulse::at,
         colorMode = settings.glowColorMode,
         coverColors = coverColors,
     )

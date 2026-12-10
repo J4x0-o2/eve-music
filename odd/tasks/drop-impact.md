@@ -17,7 +17,7 @@ Branch: `feat/drop-impact` (stacked on unpushed `feat/reactive-cover-edge`) · D
 | ID | Specs | Route | Status | Commit |
 |----|-------|-------|--------|--------|
 | T1 | S2 | inline | done | feat(glow) commit — RED: coverHeatColor unresolved; GREEN: 5/5, suite 79/79; device: calm edge = cover pink, drop edge = cover's contrasting light blue |
-| T2 | S1 | inline | todo | |
+| T2 | S1 | inline | done | fix(glow) commit — RED: LiveTimeline unresolved; GREEN: 4/4, suite 83/83; device: analysis led playback by 852–1105 ms, now shown frame within 10 ms of position, also after seek. Risk: item 4 (audio thread writes, UI reads) → feature-end verifier |
 | T3 | S4 | inline | todo | |
 | T4 | S3 | inline | todo | |
 | T5 | S5 | inline | todo | |
@@ -31,3 +31,4 @@ Route evidence: one parent, sequential dependent UI units on shared files (GlowF
 - L2 (2026-12-10): "Lo del tema de colores por intensidad podemos probar eso, que cuando estén lo bajito ... ese color es muy similares a la carátula. Y una vez vaya graduándose ... se note mucho más" · "Lo del tema de desplazar batería, pues eso ya es, si uno quiere quedarse viendo, pues obviamente uno notará eso." · immersive cover request (S5) · beams reference image ~/Downloads/images.jpeg, "quiero que sean luces blancas". Headphones vs speaker: user will test both.
 - L3 (2026-12-10): Delay analysis: GlowSmoother attack 14/s (~165 ms to 90%), spectrum attack 30/s, drop start comes from the pre-computed energy map sections, live tap reads PCM before output (BT adds ~150–250 ms uncompensated).
 - L4 (2026-12-10): User: "lo estoy probando con sinodífonos y si lo noto un poco ... tendríamos que revisar a ver si es el tema de que hay mucha carga y optimizarlo" · "hay parte en la que no está el drop y se nota más ese delay. Pero cuando está el drop y está bien escaneado, sí aparece" → delay is in the live path (pulse/spectrum), not the pre-analyzed drop. Also asked to prepare the design canvas to picture the changes.
+- L5 (2026-12-10): Root cause of S1 measured on emulator: live pulse/spectrum were read when ExoPlayer *processed* PCM, 0.85–1.1 s before it is heard. Fix: LiveAudioPulse became a pass-through BaseAudioProcessor that stamps each FFT hop (~11.6 ms) with media time (StreamMetadata.positionOffsetUs + frames/sr) into LiveTimeline; the UI reads the frame for the extrapolated playback position. Glow attack 14→24/s. Gotcha: queueInput must return early on empty input (shared EMPTY_BUFFER → "source buffer is this buffer").

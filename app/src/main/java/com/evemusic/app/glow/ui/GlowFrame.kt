@@ -13,13 +13,13 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import com.evemusic.app.analysis.domain.BandSmoother
 import com.evemusic.app.analysis.domain.EnergyMap
+import com.evemusic.app.analysis.domain.LiveTimeline
 import com.evemusic.app.glow.domain.GlowColorMode
 import com.evemusic.app.glow.domain.GlowSmoother
 import com.evemusic.app.glow.domain.glowTarget
 import com.evemusic.app.glow.domain.coverHeatColor
 import com.evemusic.app.glow.domain.heatColor
 import com.evemusic.app.playback.domain.PlaybackState
-import kotlinx.coroutines.flow.StateFlow
 
 /**
  * The glow to draw on one frame: [color] at the hot core next to the cover, [haloColor] in
@@ -52,8 +52,8 @@ private const val PAUSED_GLOW = 0.08f
 fun rememberGlowFrame(
     playback: PlaybackState,
     energyMap: EnergyMap?,
-    pulse: StateFlow<Float>,
-    spectrum: () -> FloatArray,
+    /** The live analysis for a playback position in ms, already aligned to what is audible. */
+    live: (Long) -> LiveTimeline.Frame?,
     colorMode: GlowColorMode,
     coverColors: CoverColors?,
 ): State<GlowFrame> {
@@ -62,9 +62,9 @@ fun rememberGlowFrame(
     val currentMap by rememberUpdatedState(energyMap)
     val currentMode by rememberUpdatedState(colorMode)
     val currentCoverColors by rememberUpdatedState(coverColors)
-    val currentSpectrum by rememberUpdatedState(spectrum)
+    val currentLive by rememberUpdatedState(live)
 
-    LaunchedEffect(pulse) {
+    LaunchedEffect(Unit) {
         val smoother = GlowSmoother()
         val bandSmoother = BandSmoother()
         var lastFrameNanos = 0L
@@ -78,13 +78,13 @@ fun rememberGlowFrame(
                     anchorNanos = now
                 }
                 val positionMs = if (state.isPlaying) anchorPositionMs + (now - anchorNanos) / 1_000_000 else state.positionMs
-                val target = if (state.isPlaying) glowTarget(currentMap, positionMs, pulse.value) else PAUSED_GLOW
+                val liveFrame = if (state.isPlaying) currentLive(positionMs) else null
+                val target = if (state.isPlaying) glowTarget(currentMap, positionMs, liveFrame?.pulse ?: 0f) else PAUSED_GLOW
                 val dt = if (lastFrameNanos == 0L) 1f / 60f else ((now - lastFrameNanos) / 1e9f).coerceAtMost(0.1f)
                 lastFrameNanos = now
                 val intensity = smoother.step(target, dt)
-                val live = currentSpectrum()
-                // Paused: the edge settles instead of freezing on the last spectrum.
-                val bands = bandSmoother.step(if (state.isPlaying) live else FloatArray(live.size), dt)
+                // Paused or not analyzed yet: the edge settles instead of freezing on the last spectrum.
+                val bands = bandSmoother.step(liveFrame?.bands ?: FloatArray(bandSmoother.values.size), dt)
                 val coverColors = currentCoverColors
                 val cover = coverColors.takeIf { currentMode == GlowColorMode.FROM_COVER_ART }
                 val whiten = intensity * intensity * 0.35f
