@@ -26,6 +26,9 @@ class RoundedRectOutline(halfWidth: Float, halfHeight: Float, corner: Float, poi
     val t = FloatArray(size)
     val k = IntArray(size)
 
+    /** Distance along the edge between neighbouring points. */
+    val step: Float
+
     init {
         val r = corner.coerceIn(0f, min(halfWidth, halfHeight))
         val side = halfHeight - r
@@ -33,6 +36,7 @@ class RoundedRectOutline(halfWidth: Float, halfHeight: Float, corner: Float, poi
         val top = halfWidth - r
         val length = side + arc + top
         val n = pointsPerQuarter
+        step = length / n
         val qx = FloatArray(n + 1)
         val qy = FloatArray(n + 1)
         val qnx = FloatArray(n + 1)
@@ -74,21 +78,30 @@ fun bandLevelAt(bands: FloatArray, t: Float): Float {
     return bands[i] + (bands[j] - bands[i]) * (pos - i)
 }
 
-private const val SPIKE_REST = 0.06f
-private const val VALLEY = 0.4f
+private const val NEEDLE_REST = 0.04f
+private const val BAR_REST = 0.03f
+private const val BAR_REACH = 0.75f
 
 /**
- * How far the light reaches out of the edge at one point, up to [maxSpike].
- * Grows with the [level] of its band and with the song's [intensity] (build-ups, drops).
- * Points alternate tips and valleys, with tips of varying height, so the edge is spiky.
+ * How far one needle rises out of the edge, up to [maxSpike]. Grows with the [level] of its
+ * band and with the song's [intensity] (build-ups, drops). Needles have their own fixed
+ * height, so the edge bristles; a silent band leaves them nearly flat.
  */
-fun spikeLength(level: Float, intensity: Float, index: Int, maxSpike: Float): Float {
-    val shape = if (index % 2 == 0) 0.7f + 0.3f * tipHeight(index) else VALLEY
-    val reach = SPIKE_REST + (1f - SPIKE_REST) * level.coerceIn(0f, 1f).pow(1.8f) * shape
-    return maxSpike * reach * (0.45f + 0.55f * intensity.coerceIn(0f, 1f))
+fun needleLength(level: Float, intensity: Float, index: Int, maxSpike: Float): Float {
+    val height = 0.5f + 0.5f * tipHeight(index)
+    val reach = NEEDLE_REST + (1f - NEEDLE_REST) * level.coerceIn(0f, 1f).pow(1.6f) * height
+    return maxSpike * reach * reactToIntensity(intensity)
 }
 
-/** A fixed pseudo-random 0..1 per index, so tips differ but do not jitter between frames. */
+/** How long one equalizer bar is, up to [maxSpike]; always a short stub when silent. */
+fun barLength(level: Float, intensity: Float, maxSpike: Float): Float {
+    val reach = BAR_REST + BAR_REACH * level.coerceIn(0f, 1f).pow(1.3f)
+    return maxSpike * reach * reactToIntensity(intensity)
+}
+
+private fun reactToIntensity(intensity: Float) = 0.5f + 0.5f * intensity.coerceIn(0f, 1f)
+
+/** A fixed pseudo-random 0..1 per index, so needles differ but do not jitter between frames. */
 private fun tipHeight(index: Int): Float {
     var h = index * 374_761_393 + 668_265_263
     h = (h xor (h ushr 13)) * 1_274_126_177

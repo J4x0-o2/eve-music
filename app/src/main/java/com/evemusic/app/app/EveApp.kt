@@ -90,6 +90,7 @@ fun EveApp(container: AppContainer) {
                 state = playback,
                 artworkLoader = container.artworkLoader,
                 glow = glow,
+                edgeStyle = settings.edgeStyle,
                 energyMap = energyMap,
                 seekBarStyle = settings.seekBarStyle,
                 background = settings.playerBackground,

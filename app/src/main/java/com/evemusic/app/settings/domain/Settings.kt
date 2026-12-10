@@ -1,5 +1,6 @@
 package com.evemusic.app.settings.domain
 
+import com.evemusic.app.glow.domain.EdgeStyle
 import com.evemusic.app.glow.domain.GlowColorMode
 import com.evemusic.app.seekbar.domain.SeekBarStyle
 import kotlinx.coroutines.flow.Flow
@@ -16,11 +17,12 @@ enum class PlayerBackground {
     GRADIENT_BLUR,
 }
 
-/** The user's preferences. Defaults: glow from cover art, Energy bar, Gradient background. */
+/** The user's preferences. Defaults: glow from cover art, Energy bar, Gradient background, needles edge. */
 data class Settings(
     val glowColorMode: GlowColorMode = GlowColorMode.FROM_COVER_ART,
     val seekBarStyle: SeekBarStyle = SeekBarStyle.ENERGY,
     val playerBackground: PlayerBackground = PlayerBackground.GRADIENT,
+    val edgeStyle: EdgeStyle = EdgeStyle.NEEDLES,
 )
 
 /** Port: where preferences are kept. */
@@ -30,21 +32,23 @@ interface SettingsRepository {
 }
 
 /** Settings as stored: one string per choice. */
-data class EncodedSettings(val glow: String, val seekBar: String, val background: String)
+data class EncodedSettings(val glow: String, val seekBar: String, val background: String, val edge: String)
 
 fun encodeSettings(settings: Settings) = EncodedSettings(
     glow = settings.glowColorMode.name,
     seekBar = settings.seekBarStyle.name,
     background = settings.playerBackground.name,
+    edge = settings.edgeStyle.name,
 )
 
 /** Reads stored strings; anything missing or unknown keeps that setting's default. */
-fun decodeSettings(glow: String?, seekBar: String?, background: String?): Settings {
+fun decodeSettings(glow: String?, seekBar: String?, background: String?, edge: String? = null): Settings {
     val defaults = Settings()
     return Settings(
         glowColorMode = enumOrNull<GlowColorMode>(glow) ?: defaults.glowColorMode,
         seekBarStyle = enumOrNull<SeekBarStyle>(seekBar) ?: defaults.seekBarStyle,
         playerBackground = enumOrNull<PlayerBackground>(background) ?: defaults.playerBackground,
+        edgeStyle = enumOrNull<EdgeStyle>(edge) ?: defaults.edgeStyle,
     )
 }
 

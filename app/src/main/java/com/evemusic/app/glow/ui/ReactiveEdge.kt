@@ -15,29 +15,38 @@ import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.evemusic.app.glow.domain.RoundedRectOutline
 import com.evemusic.app.glow.domain.bandLevelAt
-import com.evemusic.app.glow.domain.spikeLength
+import com.evemusic.app.glow.domain.EdgeStyle
+import com.evemusic.app.glow.domain.barLength
+import com.evemusic.app.glow.domain.needleLength
 
-private const val POINTS_PER_QUARTER = 72
+private const val NEEDLES_PER_QUARTER = 64
+private const val BARS_PER_QUARTER = 30
+private val BAR_WIDTH = 4.dp
+/** EQ bars stand this far off the cover. */
+private val BAR_GAP = 8.dp
 
 /** How far the inner light reaches into the cover, relative to the outer spikes. */
 private const val INWARD_REACH = 0.35f
 
 /**
- * The live spectrum as light coming out of the cover's edge: spikes that follow the
- * rounded square, lows on the sides and highs on top and bottom, mirrored.
- * Drawn twice, once wide and blurred (the glow) and once nearly sharp (the spikes).
- * This composable is [coverSize] plus [margin] on each side; spikes reach up to [maxSpike].
+ * The live spectrum as light coming out of the cover's edge, following the rounded square:
+ * lows on the sides, highs on top and bottom, mirrored. [style] picks sharp needles or
+ * equalizer bars. Drawn twice, once wide and blurred (the glow) and once nearly sharp.
+ * This composable is [coverSize] plus [margin] on each side; light reaches up to [maxSpike].
  */
 @Composable
 fun ReactiveEdgeLight(
     frame: State<GlowFrame>,
+    style: EdgeStyle,
     coverSize: Dp,
     cornerRadius: Dp,
     margin: Dp,
@@ -45,11 +54,15 @@ fun ReactiveEdgeLight(
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
-    val outline = rememberOutline(coverSize, cornerRadius)
+    val outline = rememberOutline(coverSize, cornerRadius, if (style == EdgeStyle.NEEDLES) NEEDLES_PER_QUARTER else BARS_PER_QUARTER)
     val paths = remember { listOf(Path(), Path()) }
     val maxSpikePx = with(density) { maxSpike.toPx() }
     val glowBlur = with(density) { 22.dp.toPx() }
-    val spikeBlur = with(density) { 1.5.dp.toPx() }
+    val spikeBlur = with(density) { 1.dp.toPx() }
+    val barGapPx = with(density) { BAR_GAP.toPx() }
+    val barStroke = with(density) { Stroke(width = BAR_WIDTH.toPx(), cap = StrokeCap.Round) }
+    // Needles are half as wide as the spacing between them, so their tips stay sharp.
+    val needleHalfWidth = outline.step * 0.42f
 
     Box(modifier = modifier.size(coverSize + margin * 2)) {
         for ((layer, blur, strength) in listOf(Triple(0, glowBlur, 0.55f), Triple(1, spikeBlur, 0.85f))) {
@@ -67,13 +80,25 @@ fun ReactiveEdgeLight(
                 val path = paths[layer]
                 path.reset()
                 for (i in 0 until outline.size) {
-                    val reach = spikeLength(bandLevelAt(f.bands, outline.t[i]), f.intensity, outline.k[i], maxSpikePx)
-                    val x = center.x + outline.x[i] + outline.nx[i] * reach
-                    val y = center.y + outline.y[i] + outline.ny[i] * reach
-                    if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                    val level = bandLevelAt(f.bands, outline.t[i])
+                    val x = center.x + outline.x[i]
+                    val y = center.y + outline.y[i]
+                    val nx = outline.nx[i]
+                    val ny = outline.ny[i]
+                    if (style == EdgeStyle.NEEDLES) {
+                        val reach = needleLength(level, f.intensity, outline.k[i], maxSpikePx)
+                        // Base along the edge (tangent = normal turned 90°), tip straight out.
+                        path.moveTo(x + ny * needleHalfWidth, y - nx * needleHalfWidth)
+                        path.lineTo(x + nx * reach, y + ny * reach)
+                        path.lineTo(x - ny * needleHalfWidth, y + nx * needleHalfWidth)
+                        path.close()
+                    } else {
+                        val reach = barLength(level, f.intensity, maxSpikePx - barGapPx)
+                        path.moveTo(x + nx * barGapPx, y + ny * barGapPx)
+                        path.lineTo(x + nx * (barGapPx + reach), y + ny * (barGapPx + reach))
+                    }
                 }
-                path.close()
-                drawPath(path, edgeBrush(f, center))
+                if (style == EdgeStyle.NEEDLES) drawPath(path, edgeBrush(f, center)) else drawPath(path, edgeBrush(f, center), style = barStroke)
             }
         }
     }
@@ -92,7 +117,7 @@ fun InnerEdgeLight(
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
-    val outline = rememberOutline(coverSize, cornerRadius)
+    val outline = rememberOutline(coverSize, cornerRadius, NEEDLES_PER_QUARTER)
     val path = remember { Path() }
     val maxReachPx = with(density) { maxSpike.toPx() } * INWARD_REACH
     val cornerPx = with(density) { cornerRadius.toPx() }
@@ -115,7 +140,7 @@ fun InnerEdgeLight(
         path.fillType = PathFillType.EvenOdd
         path.addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(cornerPx)))
         for (i in 0 until outline.size) {
-            val reach = spikeLength(bandLevelAt(f.bands, outline.t[i]), f.intensity, outline.k[i], maxReachPx)
+            val reach = needleLength(bandLevelAt(f.bands, outline.t[i]), f.intensity, outline.k[i], maxReachPx)
             val x = center.x + outline.x[i] - outline.nx[i] * reach
             val y = center.y + outline.y[i] - outline.ny[i] * reach
             if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
@@ -126,11 +151,11 @@ fun InnerEdgeLight(
 }
 
 @Composable
-private fun rememberOutline(coverSize: Dp, cornerRadius: Dp): RoundedRectOutline {
+private fun rememberOutline(coverSize: Dp, cornerRadius: Dp, pointsPerQuarter: Int): RoundedRectOutline {
     val density = LocalDensity.current
-    return remember(coverSize, cornerRadius, density) {
+    return remember(coverSize, cornerRadius, density, pointsPerQuarter) {
         val half = with(density) { coverSize.toPx() } / 2f
-        RoundedRectOutline(half, half, with(density) { cornerRadius.toPx() }, POINTS_PER_QUARTER)
+        RoundedRectOutline(half, half, with(density) { cornerRadius.toPx() }, pointsPerQuarter)
     }
 }
 

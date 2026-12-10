@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
+import com.evemusic.app.glow.domain.EdgeStyle
 import com.evemusic.app.library.data.ArtworkLoader
 import com.evemusic.app.library.ui.AlbumArt
 
@@ -26,6 +27,8 @@ fun GlowingCover(
     contentUri: String,
     artworkLoader: ArtworkLoader,
     frame: State<GlowFrame>,
+    /** Null draws only the soft halo, for covers too small for the reactive edge. */
+    edgeStyle: EdgeStyle? = null,
     coverSize: Dp,
     cornerRadius: Dp,
     glowMargin: Dp,
@@ -59,9 +62,13 @@ fun GlowingCover(
             },
             contentAlignment = Alignment.Center,
         ) {
-            ReactiveEdgeLight(frame = frame, coverSize = coverSize, cornerRadius = cornerRadius, margin = glowMargin, maxSpike = maxSpike)
+            if (edgeStyle != null) {
+                ReactiveEdgeLight(frame = frame, style = edgeStyle, coverSize = coverSize, cornerRadius = cornerRadius, margin = glowMargin, maxSpike = maxSpike)
+            }
             AlbumArt(contentUri = contentUri, loader = artworkLoader, size = coverSize, cornerRadius = cornerRadius)
-            InnerEdgeLight(frame = frame, coverSize = coverSize, cornerRadius = cornerRadius, maxSpike = maxSpike)
+            if (edgeStyle != null) {
+                InnerEdgeLight(frame = frame, coverSize = coverSize, cornerRadius = cornerRadius, maxSpike = maxSpike)
+            }
         }
     }
 }

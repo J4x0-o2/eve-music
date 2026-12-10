@@ -61,19 +61,33 @@ class ReactiveEdgeTest {
     }
 
     @Test
-    fun `spikes grow with the band level and the intensity`() {
-        val quiet = spikeLength(level = 0.2f, intensity = 0.3f, index = 0, maxSpike = 100f)
-        val loud = spikeLength(level = 1f, intensity = 0.3f, index = 0, maxSpike = 100f)
-        val drop = spikeLength(level = 1f, intensity = 1f, index = 0, maxSpike = 100f)
+    fun `needles grow with the band level and the intensity`() {
+        val quiet = needleLength(level = 0.2f, intensity = 0.3f, index = 0, maxSpike = 100f)
+        val loud = needleLength(level = 1f, intensity = 0.3f, index = 0, maxSpike = 100f)
+        val drop = needleLength(level = 1f, intensity = 1f, index = 0, maxSpike = 100f)
         assertTrue("$quiet < $loud < $drop", quiet < loud && loud < drop)
         assertTrue(drop <= 100f)
     }
 
     @Test
-    fun `neighbouring points alternate tips and valleys so the edge looks spiky`() {
-        val a = spikeLength(level = 1f, intensity = 1f, index = 0, maxSpike = 100f)
-        val b = spikeLength(level = 1f, intensity = 1f, index = 1, maxSpike = 100f)
-        assertNotEquals(a, b, 1f)
+    fun `a silent band leaves its needles almost flat on the edge`() {
+        assertTrue(needleLength(level = 0f, intensity = 1f, index = 0, maxSpike = 100f) <= 5f)
+    }
+
+    @Test
+    fun `neighbouring needles reach different heights`() {
+        val heights = (0 until 6).map { needleLength(level = 1f, intensity = 1f, index = it, maxSpike = 100f) }
+        assertTrue(heights.toString(), heights.distinct().size > 3)
+    }
+
+    @Test
+    fun `eq bars grow with the band level and the intensity and stay within reach`() {
+        val quiet = barLength(level = 0.2f, intensity = 0.3f, maxSpike = 100f)
+        val loud = barLength(level = 1f, intensity = 0.3f, maxSpike = 100f)
+        val drop = barLength(level = 1f, intensity = 1f, maxSpike = 100f)
+        assertTrue("$quiet < $loud < $drop", quiet < loud && loud < drop)
+        assertTrue(drop <= 100f)
+        assertTrue(barLength(level = 0f, intensity = 0f, maxSpike = 100f) > 0f)
     }
 
     @Test
