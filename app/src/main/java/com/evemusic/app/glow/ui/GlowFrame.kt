@@ -10,11 +10,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
 import com.evemusic.app.analysis.domain.BandSmoother
 import com.evemusic.app.analysis.domain.EnergyMap
 import com.evemusic.app.glow.domain.GlowColorMode
 import com.evemusic.app.glow.domain.GlowSmoother
 import com.evemusic.app.glow.domain.glowTarget
+import com.evemusic.app.glow.domain.coverHeatColor
 import com.evemusic.app.glow.domain.heatColor
 import com.evemusic.app.playback.domain.PlaybackState
 import kotlinx.coroutines.flow.StateFlow
@@ -83,9 +85,23 @@ fun rememberGlowFrame(
                 val live = currentSpectrum()
                 // Paused: the edge settles instead of freezing on the last spectrum.
                 val bands = bandSmoother.step(if (state.isPlaying) live else FloatArray(live.size), dt)
-                val cover = currentCoverColors.takeIf { currentMode == GlowColorMode.FROM_COVER_ART }
+                val coverColors = currentCoverColors
+                val cover = coverColors.takeIf { currentMode == GlowColorMode.FROM_COVER_ART }
                 val whiten = intensity * intensity * 0.35f
-                frame.value = if (cover != null) {
+                frame.value = if (cover == null && coverColors != null) {
+                    // By intensity, from the cover: its own color when calm, contrast as it rises.
+                    val base = coverColors.low.toArgb()
+                    val accent = coverColors.high.toArgb()
+                    fun heat(x: Float) = Color(coverHeatColor(x, base, accent))
+                    GlowFrame(
+                        intensity,
+                        color = heat(intensity),
+                        haloColor = heat(minOf(intensity, HALO_MAX_HEAT)),
+                        bands = bands,
+                        lowColor = heat(intensity * 0.85f),
+                        highColor = heat(minOf(1f, intensity + 0.2f)),
+                    )
+                } else if (cover != null) {
                     GlowFrame(
                         intensity,
                         color = lerp(cover.low, Color.White, whiten),
