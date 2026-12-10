@@ -59,13 +59,14 @@ class SpectrumAnalyzer(
         reset()
     }
 
-    fun push(sample: Float) {
+    /** Adds one sample; true when it completed a new analysis in [bands]. */
+    fun push(sample: Float): Boolean {
         ring[ringPos] = sample
         ringPos = (ringPos + 1) % fftSize
-        if (++sinceLast >= hop) {
-            sinceLast = 0
-            analyze()
-        }
+        if (++sinceLast < hop) return false
+        sinceLast = 0
+        analyze()
+        return true
     }
 
     fun reset() {

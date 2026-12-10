@@ -81,16 +81,6 @@ class ReactiveEdgeTest {
     }
 
     @Test
-    fun `eq bars grow with the band level and the intensity and stay within reach`() {
-        val quiet = barLength(level = 0.2f, intensity = 0.3f, maxSpike = 100f)
-        val loud = barLength(level = 1f, intensity = 0.3f, maxSpike = 100f)
-        val drop = barLength(level = 1f, intensity = 1f, maxSpike = 100f)
-        assertTrue("$quiet < $loud < $drop", quiet < loud && loud < drop)
-        assertTrue(drop <= 100f)
-        assertTrue(barLength(level = 0f, intensity = 0f, maxSpike = 100f) > 0f)
-    }
-
-    @Test
     fun `edge colors take two distinct hues from the cover`() {
         val pink = 0xFFE91E63.toInt()
         val lilac = 0xFF9C6ADE.toInt()

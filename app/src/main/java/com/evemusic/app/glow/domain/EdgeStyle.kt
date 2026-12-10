@@ -1,10 +1,10 @@
 package com.evemusic.app.glow.domain
 
-/** How the live spectrum is drawn around the cover. */
+/** What lights the cover's edge. */
 enum class EdgeStyle {
-    /** Thin, sharp needles rising from the edge, like a spectrum visualizer. The default. */
+    /** Thin, sharp needles rising from the edge with the live spectrum. The default. */
     NEEDLES,
 
-    /** Rounded bars standing off the edge, like an equalizer wrapped around the cover. */
-    EQ_RING,
+    /** The cover flashes and thumps with each kick and sends soft waves of light outward. */
+    PULSE,
 }
