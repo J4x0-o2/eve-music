@@ -29,7 +29,8 @@ import com.evemusic.app.playback.domain.PlaybackState
  * the wide halo. The reactive edge uses [bands] (live spectrum, lows first, 0..1),
  * [lowColor] where the lows show (the sides) and [highColor] where the highs show (top and bottom).
  * During drops, [beams] lights the white beams behind the cover and [flash] brightens the
- * screen (both 0..1), [strobe] blinks it white; [timeSeconds] keeps the beams moving.
+ * screen (both 0..1), [strobe] blinks it white and [peak] flashes it on each kick;
+ * [timeSeconds] keeps the beams moving.
  * [pulse] is the live beat (0..1) and [waves] the kicks' waves of light for the Pulse edge.
  */
 data class GlowFrame(
@@ -43,6 +44,7 @@ data class GlowFrame(
     val flash: Float = 0f,
     val timeSeconds: Float = 0f,
     val strobe: Boolean = false,
+    val peak: Float = 0f,
     val pulse: Float = 0f,
     val waves: List<PulseWaves.Wave> = emptyList(),
     val waveLifeSeconds: Float = 1f,
@@ -83,6 +85,8 @@ fun rememberGlowFrame(
         // Beams land at once with the drop and fade briefly when it ends.
         val beamSmoother = GlowSmoother(attackPerSecond = 60f, releasePerSecond = 5f)
         val pulseWaves = PulseWaves()
+        // Full brightness lands with the drop and eases back down once it is over.
+        val flashSmoother = GlowSmoother(attackPerSecond = 30f, releasePerSecond = 1.5f)
         var lastFrameNanos = 0L
         var anchorPositionMs = -1L
         var anchorNanos = 0L
@@ -144,9 +148,10 @@ fun rememberGlowFrame(
                 // Drop light and pulse apply whatever the color mode.
                 frame.value = colored.copy(
                     beams = beams,
-                    flash = light.flash,
+                    flash = flashSmoother.step(light.flash, dt),
                     timeSeconds = time,
                     strobe = light.strobe,
+                    peak = light.peak,
                     pulse = pulse,
                     waves = waves,
                     waveLifeSeconds = pulseWaves.lifeSeconds,
