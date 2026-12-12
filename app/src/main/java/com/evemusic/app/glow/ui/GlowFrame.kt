@@ -54,6 +54,18 @@ data class GlowFrame(
     }
 }
 
+/**
+ * Turns off what the user switched off: [coverGlow] the halo, reactive edge and pulse, [dropLights]
+ * the beams. The screen strobe and kick flashes belong to the brightness setting and stay.
+ */
+fun GlowFrame.withLights(coverGlow: Boolean, dropLights: Boolean): GlowFrame {
+    if (coverGlow && dropLights) return this
+    var f = this
+    if (!coverGlow) f = f.copy(intensity = 0f, bands = FloatArray(0), pulse = 0f, waves = emptyList())
+    if (!dropLights) f = f.copy(beams = 0f)
+    return f
+}
+
 /** The halo keeps its hue at the peak so the drop reads as light, not as a grey wash. */
 private const val HALO_MAX_HEAT = 0.8f
 

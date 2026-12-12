@@ -13,7 +13,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -27,6 +30,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.evemusic.app.glow.ui.rememberCoverColors
 import com.evemusic.app.glow.ui.rememberGlowFrame
+import com.evemusic.app.glow.ui.withLights
+import androidx.compose.ui.platform.LocalContext
 import com.evemusic.app.library.ui.LibraryScreen
 import com.evemusic.app.settings.domain.Settings
 import com.evemusic.app.settings.ui.SettingsScreen
@@ -47,13 +52,15 @@ fun EveApp(container: AppContainer) {
     val energyMap by container.currentSongEnergy.map.collectAsStateWithLifecycle()
     val analysisStatuses by container.libraryAnalyzer.statuses.collectAsStateWithLifecycle()
     val coverColors by rememberCoverColors(playback.currentSong?.contentUri, container.artworkLoader)
-    val glow = rememberGlowFrame(
+    val rawGlow = rememberGlowFrame(
         playback = playback,
         energyMap = energyMap,
         live = container.liveAudioPulse::at,
         colorMode = settings.glowColorMode,
         coverColors = coverColors,
     )
+    val lights by rememberUpdatedState(settings.coverGlow to settings.dropLights)
+    val glow = remember(rawGlow) { derivedStateOf { rawGlow.value.withLights(coverGlow = lights.first, dropLights = lights.second) } }
     val libraryViewModel: LibraryViewModel = viewModel(
         factory = viewModelFactory { initializer { LibraryViewModel(container.songRepository, container.libraryAnalyzer) } },
     )
@@ -113,6 +120,7 @@ fun EveApp(container: AppContainer) {
             SettingsScreen(
                 settings = settings,
                 songCount = library.totalSongs,
+                versionName = appVersionName(),
                 onBack = { settingsOpen = false },
                 onChange = { transform -> scope.launch { container.settingsRepository.update(transform) } },
                 onRescan = libraryViewModel::refresh,
@@ -121,4 +129,10 @@ fun EveApp(container: AppContainer) {
     }
     BackHandler(enabled = nowPlayingOpen && !settingsOpen) { nowPlayingOpen = false }
     BackHandler(enabled = settingsOpen) { settingsOpen = false }
+}
+
+@Composable
+private fun appVersionName(): String {
+    val context = LocalContext.current
+    return remember(context) { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
 }

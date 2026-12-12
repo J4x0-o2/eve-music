@@ -17,17 +17,19 @@ private val Context.dataStore by preferencesDataStore(name = "settings")
 class DataStoreSettingsRepository(private val context: Context) : SettingsRepository {
 
     override val settings: Flow<Settings> = context.dataStore.data.map { prefs ->
-        decodeSettings(prefs[GLOW], prefs[SEEK_BAR], prefs[BACKGROUND], prefs[EDGE], prefs[DROP_FLASH])
+        decodeSettings(prefs[GLOW], prefs[SEEK_BAR], prefs[BACKGROUND], prefs[EDGE], prefs[DROP_FLASH], prefs[COVER_GLOW], prefs[DROP_LIGHTS])
     }
 
     override suspend fun update(transform: (Settings) -> Settings) {
         context.dataStore.edit { prefs ->
-            val next = encodeSettings(transform(decodeSettings(prefs[GLOW], prefs[SEEK_BAR], prefs[BACKGROUND], prefs[EDGE], prefs[DROP_FLASH])))
+            val next = encodeSettings(transform(decodeSettings(prefs[GLOW], prefs[SEEK_BAR], prefs[BACKGROUND], prefs[EDGE], prefs[DROP_FLASH], prefs[COVER_GLOW], prefs[DROP_LIGHTS])))
             prefs[GLOW] = next.glow
             prefs[SEEK_BAR] = next.seekBar
             prefs[BACKGROUND] = next.background
             prefs[EDGE] = next.edge
             prefs[DROP_FLASH] = next.dropFlash
+            prefs[COVER_GLOW] = next.coverGlow
+            prefs[DROP_LIGHTS] = next.dropLights
         }
     }
 
@@ -37,5 +39,7 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
         val BACKGROUND = stringPreferencesKey("player_background")
         val EDGE = stringPreferencesKey("edge_style")
         val DROP_FLASH = stringPreferencesKey("drop_flash")
+        val COVER_GLOW = stringPreferencesKey("cover_glow")
+        val DROP_LIGHTS = stringPreferencesKey("drop_lights")
     }
 }

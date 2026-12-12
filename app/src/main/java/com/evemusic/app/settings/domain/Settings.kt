@@ -19,7 +19,7 @@ enum class PlayerBackground {
 
 /**
  * The user's preferences. Defaults: glow from cover art, Energy bar, Gradient background,
- * needles edge, and the screen brightening at drops.
+ * needles edge, the screen brightening at drops, and the cover glow and drop beams on.
  */
 data class Settings(
     val glowColorMode: GlowColorMode = GlowColorMode.FROM_COVER_ART,
@@ -27,6 +27,10 @@ data class Settings(
     val playerBackground: PlayerBackground = PlayerBackground.GRADIENT,
     val edgeStyle: EdgeStyle = EdgeStyle.NEEDLES,
     val dropFlash: Boolean = true,
+    /** The halo and reactive edge around the cover. */
+    val coverGlow: Boolean = true,
+    /** The white beams behind the cover at drops. */
+    val dropLights: Boolean = true,
 )
 
 /** Port: where preferences are kept. */
@@ -36,7 +40,15 @@ interface SettingsRepository {
 }
 
 /** Settings as stored: one string per choice. */
-data class EncodedSettings(val glow: String, val seekBar: String, val background: String, val edge: String, val dropFlash: String)
+data class EncodedSettings(
+    val glow: String,
+    val seekBar: String,
+    val background: String,
+    val edge: String,
+    val dropFlash: String,
+    val coverGlow: String,
+    val dropLights: String,
+)
 
 fun encodeSettings(settings: Settings) = EncodedSettings(
     glow = settings.glowColorMode.name,
@@ -44,10 +56,20 @@ fun encodeSettings(settings: Settings) = EncodedSettings(
     background = settings.playerBackground.name,
     edge = settings.edgeStyle.name,
     dropFlash = settings.dropFlash.toString(),
+    coverGlow = settings.coverGlow.toString(),
+    dropLights = settings.dropLights.toString(),
 )
 
 /** Reads stored strings; anything missing or unknown keeps that setting's default. */
-fun decodeSettings(glow: String?, seekBar: String?, background: String?, edge: String? = null, dropFlash: String? = null): Settings {
+fun decodeSettings(
+    glow: String?,
+    seekBar: String?,
+    background: String?,
+    edge: String? = null,
+    dropFlash: String? = null,
+    coverGlow: String? = null,
+    dropLights: String? = null,
+): Settings {
     val defaults = Settings()
     return Settings(
         glowColorMode = enumOrNull<GlowColorMode>(glow) ?: defaults.glowColorMode,
@@ -55,6 +77,8 @@ fun decodeSettings(glow: String?, seekBar: String?, background: String?, edge: S
         playerBackground = enumOrNull<PlayerBackground>(background) ?: defaults.playerBackground,
         edgeStyle = enumOrNull<EdgeStyle>(edge) ?: defaults.edgeStyle,
         dropFlash = dropFlash?.toBooleanStrictOrNull() ?: defaults.dropFlash,
+        coverGlow = coverGlow?.toBooleanStrictOrNull() ?: defaults.coverGlow,
+        dropLights = dropLights?.toBooleanStrictOrNull() ?: defaults.dropLights,
     )
 }
 

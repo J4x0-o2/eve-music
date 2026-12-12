@@ -1,6 +1,7 @@
 package com.evemusic.app.settings.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,6 +29,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -37,6 +42,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -60,6 +66,7 @@ private val Selected = Color(0xFF3A3A40)
 fun SettingsScreen(
     settings: Settings,
     songCount: Int,
+    versionName: String,
     onBack: () -> Unit,
     onChange: ((Settings) -> Settings) -> Unit,
     onRescan: () -> Unit,
@@ -136,23 +143,17 @@ fun SettingsScreen(
             }
         }
 
-        SettingsSection(R.string.settings_drop) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .toggleable(
-                            value = settings.dropFlash,
-                            role = Role.Switch,
-                            onValueChange = { on -> onChange { it.copy(dropFlash = on) } },
-                        ),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(stringResource(R.string.settings_drop_flash), fontSize = 16.sp, modifier = Modifier.weight(1f))
-                    Switch(checked = settings.dropFlash, onCheckedChange = null)
+        SettingsSection(R.string.settings_lights) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                SwitchRow(R.string.settings_cover_glow, R.string.settings_cover_glow_help, settings.coverGlow) { on ->
+                    onChange { it.copy(coverGlow = on) }
                 }
-                Text(stringResource(R.string.settings_drop_flash_help), fontSize = 14.sp, color = EveColors.TextTertiary, lineHeight = 20.sp)
+                SwitchRow(R.string.settings_drop_lights, R.string.settings_drop_lights_help, settings.dropLights) { on ->
+                    onChange { it.copy(dropLights = on) }
+                }
+                SwitchRow(R.string.settings_drop_flash, R.string.settings_drop_flash_help, settings.dropFlash) { on ->
+                    onChange { it.copy(dropFlash = on) }
+                }
             }
         }
 
@@ -198,8 +199,88 @@ fun SettingsScreen(
                 Text(pluralStringResource(R.plurals.settings_song_count, songCount, songCount), fontSize = 14.sp, color = EveColors.TextSecondary)
             }
         }
+
+        SettingsSection(R.string.settings_language) {
+            Row(
+                modifier = Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(stringResource(R.string.settings_language_follows), fontSize = 16.sp)
+                Text(stringResource(R.string.settings_language_current), fontSize = 14.sp, color = EveColors.TextSecondary)
+            }
+        }
+
+        SettingsSection(R.string.settings_about) { AboutCard(versionName) }
     }
 }
+
+@Composable
+private fun SwitchRow(@StringRes label: Int, @StringRes help: Int, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(stringResource(label), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(help), fontSize = 13.sp, color = EveColors.TextTertiary, lineHeight = 18.sp)
+        }
+        Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+/** The version; tapping it reveals who made Eve and where its code lives. */
+@Composable
+private fun AboutCard(versionName: String) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val uriHandler = LocalUriHandler.current
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .clickable { open = !open }
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(stringResource(R.string.settings_version), fontSize = 16.sp)
+            Text(versionName, fontSize = 15.sp, color = EveColors.TextSecondary)
+        }
+        AnimatedVisibility(visible = open) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Box(modifier = Modifier.size(44.dp).clip(CircleShape).background(Color.Black)) {
+                    Icon(
+                        painterResource(R.drawable.ic_launcher_foreground),
+                        contentDescription = null,
+                        tint = Color.Unspecified,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(stringResource(R.string.settings_made_by), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        REPO_LABEL,
+                        fontSize = 14.sp,
+                        color = LinkColor,
+                        modifier = Modifier.clickable { uriHandler.openUri(REPO_URL) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+private const val REPO_URL = "https://github.com/J4x0-o2/eve-music"
+private const val REPO_LABEL = "github.com/J4x0-o2/eve-music"
+private val LinkColor = Color(0xFF9ECBFF)
 
 @Composable
 private fun SettingsSection(@StringRes title: Int, content: @Composable () -> Unit) {
