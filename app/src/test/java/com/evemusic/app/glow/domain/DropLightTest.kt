@@ -44,8 +44,18 @@ class DropLightTest {
     }
 
     @Test
-    fun `the screen flash fades within the first seconds of the drop`() {
-        assertTrue(dropLight(map, 24_000, pulse = 0f).flash < 0.05f)
+    fun `the screen stays at full brightness through the whole drop`() {
+        assertEquals(1f, dropLight(map, 24_000, pulse = 0f).flash, 1e-6f)
+        assertEquals(1f, dropLight(map, 29_900, pulse = 0f).flash, 1e-6f)
+        assertEquals(1f, dropLight(longDrop, 60_000, pulse = 0f).flash, 1e-6f)
+        assertEquals(0f, dropLight(map, 30_100, pulse = 0f).flash, 1e-6f)
+    }
+
+    @Test
+    fun `kicks flash the screen through the whole drop, also after the beams are gone`() {
+        assertEquals(0.9f, dropLight(longDrop, 50_000, pulse = 0.9f).peak, 1e-6f)
+        assertEquals(0f, dropLight(longDrop, 50_000, pulse = 0.9f).beams, 1e-6f)
+        assertEquals(0f, dropLight(map, 15_000, pulse = 0.9f).peak, 1e-6f)
     }
 
     @Test

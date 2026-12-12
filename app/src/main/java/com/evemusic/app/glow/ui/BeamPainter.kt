@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.drawscope.DrawScope
 
 /**
- * White party beams from behind the cover, drawn on the GPU with AGSL: six cones like the
+ * White party beams from behind the cover, drawn on the GPU with AGSL: six wide cones like the
  * moving heads of a club, sweeping in opposite pairs, pumped by the kick, in a faint haze.
  */
 private const val BEAM_SHADER = """
@@ -20,11 +20,11 @@ uniform float strength;
 uniform float kick;
 uniform float sweep;
 
-// One cone of light along [axis]: full on its axis, gone a few degrees off it.
+// One wide cone of light along [axis]: solid across its width, soft only at its edges.
 float cone(float a, float axis, float i) {
     float off = abs(atan(sin(a - axis), cos(a - axis)));
-    float c = 1.0 - smoothstep(0.0, 0.11, off);
-    return c * c * (0.8 + 0.2 * sin(time * 23.0 + i * 5.0));
+    float c = 1.0 - smoothstep(0.06, 0.14, off);
+    return c * (0.8 + 0.2 * sin(time * 23.0 + i * 5.0));
 }
 
 half4 main(float2 p) {
@@ -39,7 +39,7 @@ half4 main(float2 p) {
         + cone(a, radians(235.0) + sweep * sin(ph + 3.6), 4.0)
         + cone(a, radians(305.0) - sweep * sin(ph + 4.5), 5.0);
     float pump = 0.6 + 0.4 * kick;
-    float light = 1.6 * beams * exp(-r / reach) * pump;
+    float light = 1.1 * beams * exp(-r / reach) * pump;
     float haze = exp(-r / (reach * 0.6)) * 0.2 * (0.5 + 0.5 * kick);
     float alpha = clamp(strength * (light + haze), 0.0, 1.0);
     return half4(alpha, alpha, alpha, alpha);

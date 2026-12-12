@@ -179,12 +179,15 @@ fun NowPlayingScreen(
             Spacer(Modifier.height(8.dp))
         }
         if (dropFlash && foreground) {
-            // The drop opens with a brief white strobe over the whole player.
+            // The drop opens with a brief white strobe, then each kick flashes the player.
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .zIndex(3f)
-                    .graphicsLayer { alpha = if (glow.value.strobe) STROBE_ALPHA else 0f }
+                    .graphicsLayer {
+                        val f = glow.value
+                        alpha = if (f.strobe) STROBE_ALPHA else PEAK_ALPHA * f.peak * f.peak
+                    }
                     .background(Color.White),
             )
         }
@@ -205,6 +208,7 @@ fun NowPlayingScreen(
 private const val IMMERSIVE_AFTER_MS = 5_000L
 private const val IMMERSIVE_SCALE = 0.06f
 private const val STROBE_ALPHA = 0.28f
+private const val PEAK_ALPHA = 0.16f
 
 @Composable
 private fun RoundIconButton(icon: Int, description: String, onClick: () -> Unit) {

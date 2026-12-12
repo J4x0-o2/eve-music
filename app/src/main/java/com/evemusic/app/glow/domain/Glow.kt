@@ -6,6 +6,8 @@ import kotlin.math.exp
 import kotlin.math.pow
 
 private const val DROP_BURST_DECAY_MS = 900f
+/** A drop glows at least this bright from start to end, whatever its measured energy. */
+private const val DROP_SUSTAIN = 0.9f
 private const val BUILD_UP_FLOOR = 0.25f
 private const val BUILD_UP_CEILING = 0.8f
 private const val PULSE_WEIGHT = 0.25f
@@ -17,7 +19,7 @@ private const val LIVE_ONLY_PULSE = 0.5f
  *
  * - CALM follows the energy, slightly held back.
  * - BUILD_UP rises with its progress, so the glow anticipates the drop.
- * - DROP bursts to full at its start, then settles to the drop's energy.
+ * - DROP bursts to full at its start, then stays high until it ends.
  * - BREAKDOWN dims below its energy.
  * The live beat [pulse] adds on top. Without an energy map, only the pulse drives it.
  */
@@ -32,7 +34,8 @@ fun glowTarget(map: EnergyMap?, positionMs: Long, pulse: Float): Float {
         }
         SectionKind.DROP -> {
             val burst = exp(-(positionMs - section.startMs) / DROP_BURST_DECAY_MS)
-            energy + (1f - energy) * burst
+            val held = maxOf(energy, DROP_SUSTAIN)
+            held + (1f - held) * burst
         }
         SectionKind.BREAKDOWN -> energy * 0.6f
         SectionKind.CALM, null -> energy * 0.75f

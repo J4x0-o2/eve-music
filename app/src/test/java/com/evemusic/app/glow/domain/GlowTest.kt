@@ -41,8 +41,10 @@ class GlowTest {
     }
 
     @Test
-    fun `the burst settles to the drop's energy`() {
-        assertEquals(0.7f, glowTarget(map, 24_000, pulse = 0f), 0.03f)
+    fun `the glow stays high through the whole drop`() {
+        assertTrue(glowTarget(map, 24_000, pulse = 0f) >= 0.9f)
+        assertTrue(glowTarget(map, 29_800, pulse = 0f) >= 0.9f)
+        assertTrue(glowTarget(map, 31_000, pulse = 0f) < 0.5f)
     }
 
     @Test
