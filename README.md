@@ -28,22 +28,6 @@ An Android music player for local files whose cover art glows with the music: it
 - Background playback with system media controls
 - Settings: glow color (from cover art, the default / by intensity), cover edge (Needles, the default / Pulse), lights (cover glow, drop beams and brightness flash at drops, each on by default and optional), progress bar (Energy / Wave), player background (Gradient / Blur / Gradient blur), and About, where tapping the version shows the author and the repository
 
-## Screenshots
-
-| Library | Now Playing at a drop | Immersive cover |
-|---|---|---|
-| ![Library](docs/images/library.png) | ![Now Playing at a drop](docs/images/now-playing-drop.png) | ![Immersive cover](docs/images/immersive.png) |
-
-| Queue | Sleep timer | Glow from another cover |
-|---|---|---|
-| ![Queue](docs/images/queue.png) | ![Sleep timer](docs/images/sleep-timer.png) | ![Now Playing with a blue cover](docs/images/now-playing-blue.png) |
-
-| Playlists | Playlist | Lights settings |
-|---|---|---|
-| ![Playlists](docs/images/playlists.png) | ![Playlist](docs/images/playlist.png) | ![Lights settings](docs/images/settings-lights.png) |
-
-The screenshots use demo songs with generated covers.
-
 ## Brand
 
 The icon is a white butterfly on black. Its vector master is `art/eve-butterfly.svg` (the README banner is `art/banner.svg`, exported to `docs/banner.png`). On launch the system splash shows the butterfly, which then beats its wings twice (`res/drawable/splash_butterfly.xml`, played by `SplashFlap`) and fades into the app.
