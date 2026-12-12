@@ -82,15 +82,23 @@ fun NowPlayingScreen(
     onNext: () -> Unit,
     onPrevious: () -> Unit,
     onSeek: (Long) -> Unit,
+    sleepTimerEndsAt: Long?,
+    onStartSleepTimer: (Int) -> Unit,
+    onCancelSleepTimer: () -> Unit,
+    onMoveQueueItem: (Int, Int) -> Unit,
+    onPlayQueueItem: (Int) -> Unit,
 ) {
     val song = state.currentSong ?: return
     DropFlashBrightness(glow = glow, enabled = dropFlash && foreground)
     // Any touch restarts the countdown; once it runs out while playing, only the cover stays.
     var touches by remember { mutableIntStateOf(0) }
     var immersive by remember { mutableStateOf(false) }
-    LaunchedEffect(touches, state.isPlaying, foreground) {
+    val timerLeft = rememberSleepTimerLeft(sleepTimerEndsAt)
+    var timerSheetOpen by remember { mutableStateOf(false) }
+    var queueOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(touches, state.isPlaying, foreground, queueOpen, timerSheetOpen) {
         immersive = false
-        if (state.isPlaying && foreground) {
+        if (state.isPlaying && foreground && !queueOpen && !timerSheetOpen) {
             delay(IMMERSIVE_AFTER_MS)
             immersive = true
         }
@@ -176,7 +184,32 @@ fun NowPlayingScreen(
                     onNext = onNext,
                 )
             }
-            Spacer(Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth().graphicsLayer { alpha = chromeAlpha },
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SleepTimerButton(timeLeftMs = timerLeft, onClick = { timerSheetOpen = true })
+                RoundIconButton(R.drawable.ic_queue, stringResource(R.string.queue_open)) { queueOpen = true }
+            }
+            Spacer(Modifier.height(4.dp))
+        }
+        if (queueOpen) {
+            QueueSheet(
+                state = state,
+                artworkLoader = artworkLoader,
+                onMove = onMoveQueueItem,
+                onPlay = onPlayQueueItem,
+                onDismiss = { queueOpen = false },
+            )
+        }
+        if (timerSheetOpen) {
+            SleepTimerSheet(
+                timeLeftMs = timerLeft,
+                onStart = onStartSleepTimer,
+                onCancel = onCancelSleepTimer,
+                onDismiss = { timerSheetOpen = false },
+            )
         }
         if (dropFlash && foreground) {
             // The drop opens with a brief white strobe, then each kick flashes the player.
@@ -209,6 +242,27 @@ private const val IMMERSIVE_AFTER_MS = 5_000L
 private const val IMMERSIVE_SCALE = 0.06f
 private const val STROBE_ALPHA = 0.28f
 private const val PEAK_ALPHA = 0.16f
+
+/** The moon; while a timer runs it also shows the time left. */
+@Composable
+private fun SleepTimerButton(timeLeftMs: Long?, onClick: () -> Unit) {
+    val label = if (timeLeftMs == null) stringResource(R.string.sleep_timer_open)
+    else stringResource(R.string.sleep_timer_open_running, formatTimeLeft(timeLeftMs))
+    Row(
+        modifier = Modifier
+            .height(44.dp)
+            .clip(CircleShape)
+            .background(Color.White.copy(alpha = 0.08f))
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = label }
+            .padding(horizontal = if (timeLeftMs == null) 12.dp else 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(painterResource(R.drawable.ic_sleep_timer), contentDescription = null, tint = EveColors.TextPrimary, modifier = Modifier.size(20.dp))
+        if (timeLeftMs != null) Text(formatTimeLeft(timeLeftMs), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
 
 @Composable
 private fun RoundIconButton(icon: Int, description: String, onClick: () -> Unit) {

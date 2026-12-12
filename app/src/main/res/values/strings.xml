@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">Eve Music</string>
-    <string name="launcher_label">Eve</string>
+    <string name="app_name" translatable="false">Eve Music</string>
+    <string name="launcher_label" translatable="false">Eve</string>
 
     <string name="library_title">Library</string>
     <string name="library_search_hint">Search songs or artists</string>
@@ -12,6 +12,20 @@
     <string name="library_no_results">No songs match your search.</string>
     <string name="library_permission_rationale">Eve needs access to your music to build your library.</string>
     <string name="library_permission_button">Allow access</string>
+
+    <string name="library_tab_songs">Songs</string>
+    <string name="library_tab_playlists">Playlists</string>
+    <string name="playlists_new">New playlist</string>
+    <string name="playlists_name">Name</string>
+    <string name="playlists_save">Save</string>
+    <string name="playlists_cancel">Cancel</string>
+    <string name="playlists_rename">Rename</string>
+    <string name="playlists_delete">Delete</string>
+    <string name="playlists_delete_title">Delete “%s”?</string>
+    <string name="playlists_delete_body">The songs stay on your device.</string>
+    <string name="playlists_empty">Long-press a song in your library to add it here.</string>
+    <string name="playlists_add_title">Add to playlist</string>
+    <string name="playlists_remove_song">Remove %s from the playlist</string>
 
     <string name="settings_title">Settings</string>
     <string name="settings_back">Back</string>
@@ -34,9 +48,19 @@
     <string name="settings_bar_energy_help">Bars rise with the song and shift color with intensity.</string>
     <string name="settings_bar_wave">Wave</string>
     <string name="settings_bar_wave_help">Symmetric waveform in a fixed color.</string>
-    <string name="settings_drop">Drops</string>
     <string name="settings_drop_flash">Brighten the screen at drops</string>
     <string name="settings_drop_flash_help">During drops the screen strobes, flashes with each kick and stays at full brightness, while the player is open.</string>
+    <string name="settings_lights">Lights</string>
+    <string name="settings_cover_glow">Cover glow</string>
+    <string name="settings_cover_glow_help">The light around the cover and its reactive edge.</string>
+    <string name="settings_drop_lights">Drop lights</string>
+    <string name="settings_drop_lights_help">White light beams behind the cover at drops.</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_follows">Follows your phone</string>
+    <string name="settings_language_current">English</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_made_by">Made by J4x</string>
     <string name="player_show_controls">Show controls</string>
     <string name="settings_library">Library</string>
     <string name="settings_rescan">Rescan music</string>
@@ -53,4 +77,23 @@
     <string name="player_next">Next</string>
     <string name="player_previous">Previous</string>
     <string name="player_close">Back to library</string>
+
+    <string name="queue_open">Queue</string>
+    <string name="queue_title">Up next</string>
+    <string name="queue_hint">Drag to reorder</string>
+    <string name="queue_now_playing">Now playing · %s</string>
+    <string name="queue_reorder">Reorder</string>
+
+    <string name="sleep_timer_title">Sleep timer</string>
+    <string name="sleep_timer_minutes">%d min</string>
+    <string name="sleep_timer_hours">%d h</string>
+    <string name="sleep_timer_hours_minutes">%1$d h %2$d min</string>
+    <string name="sleep_timer_help">Playback stops when the time runs out.</string>
+    <string name="sleep_timer_start">Start timer</string>
+    <string name="sleep_timer_cancel">Turn off</string>
+    <string name="sleep_timer_running">Stops in %s</string>
+    <string name="sleep_timer_less">Less time</string>
+    <string name="sleep_timer_more">More time</string>
+    <string name="sleep_timer_open">Sleep timer</string>
+    <string name="sleep_timer_open_running">Sleep timer, %s left</string>
 </resources>

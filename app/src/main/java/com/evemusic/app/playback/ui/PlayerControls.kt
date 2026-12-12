@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -17,6 +16,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.evemusic.app.R
@@ -30,24 +31,26 @@ fun PlayerControls(
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val description = stringResource(if (isPlaying) R.string.player_pause else R.string.player_play)
     Row(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ControlIcon(R.drawable.ic_skip_previous, stringResource(R.string.player_previous), 56.dp, 32.dp, onPrevious)
+        ControlIcon(R.drawable.ic_skip_previous, stringResource(R.string.player_previous), 64.dp, 32.dp, onPrevious)
         IconButton(
             onClick = onPlayPause,
-            modifier = Modifier.size(80.dp).clip(CircleShape).background(EveColors.TextPrimary),
+            modifier = Modifier.size(84.dp).clip(CircleShape).background(EveColors.TextPrimary),
         ) {
-            Icon(
-                painter = painterResource(if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play),
-                contentDescription = stringResource(if (isPlaying) R.string.player_pause else R.string.player_play),
-                tint = Color.Black,
-                modifier = Modifier.size(32.dp),
+            PlayPauseGlyph(
+                isPlaying = isPlaying,
+                color = Color.Black,
+                modifier = Modifier
+                    .size(34.dp)
+                    .semantics { contentDescription = description },
             )
         }
-        ControlIcon(R.drawable.ic_skip_next, stringResource(R.string.player_next), 56.dp, 32.dp, onNext)
+        ControlIcon(R.drawable.ic_skip_next, stringResource(R.string.player_next), 64.dp, 32.dp, onNext)
     }
 }
 

@@ -6,6 +6,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import com.evemusic.app.playlists.domain.Playlist
+import com.evemusic.app.playlists.ui.PlaylistsGrid
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,8 +74,13 @@ fun LibraryScreen(
     artworkLoader: ArtworkLoader,
     onSongClick: (Song, List<Song>) -> Unit,
     onSettingsClick: () -> Unit,
+    playlists: List<Playlist>,
+    onSongLongPress: (Song) -> Unit,
+    onNewPlaylist: () -> Unit,
+    onOpenPlaylist: (Playlist) -> Unit,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
+    var tab by rememberSaveable { mutableStateOf(LibraryTab.SONGS) }
     val context = LocalContext.current
     var hasPermission by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, AUDIO_PERMISSION) == PackageManager.PERMISSION_GRANTED)
@@ -88,8 +101,18 @@ fun LibraryScreen(
             totalSongs = state.totalSongs,
             showCount = hasPermission,
             onSettingsClick = onSettingsClick,
+            tab = tab,
+            onTabChange = { tab = it },
         )
         when {
+            hasPermission && tab == LibraryTab.PLAYLISTS -> PlaylistsGrid(
+                playlists = playlists,
+                library = state.library,
+                artworkLoader = artworkLoader,
+                onNewPlaylist = onNewPlaylist,
+                onOpen = onOpenPlaylist,
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = contentPadding.calculateBottomPadding() + 16.dp),
+            )
             !hasPermission -> PermissionPrompt(onAllow = { launcher.launch(AUDIO_PERMISSION) })
             state.isLoading && state.totalSongs == 0 -> CenteredBox { CircularProgressIndicator(color = MaterialTheme.colorScheme.primary) }
             state.totalSongs == 0 -> CenteredBox { EmptyMessage(stringResource(R.string.library_empty)) }
@@ -103,6 +126,7 @@ fun LibraryScreen(
                         analysis = analysis[song.id],
                         artworkLoader = artworkLoader,
                         onClick = { onSongClick(song, state.songs) },
+                        onLongClick = { onSongLongPress(song) },
                     )
                 }
             }
@@ -117,6 +141,8 @@ private fun LibraryHeader(
     totalSongs: Int,
     showCount: Boolean,
     onSettingsClick: () -> Unit,
+    tab: LibraryTab,
+    onTabChange: (LibraryTab) -> Unit,
 ) {
     Column(
         modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 12.dp),
@@ -137,13 +163,44 @@ private fun LibraryHeader(
                 Icon(painterResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.settings_title))
             }
         }
-        SearchField(query = query, onQueryChange = onQueryChange)
-        if (showCount) {
+        LibraryTabs(selected = tab, onSelect = onTabChange)
+        if (tab == LibraryTab.SONGS) SearchField(query = query, onQueryChange = onQueryChange)
+        if (showCount && tab == LibraryTab.SONGS) {
             Text(
                 text = pluralStringResource(R.plurals.library_count_plural, totalSongs, totalSongs),
                 fontSize = 13.sp,
                 color = EveColors.TextSecondary,
             )
+        }
+    }
+}
+
+private enum class LibraryTab { SONGS, PLAYLISTS }
+
+@Composable
+private fun LibraryTabs(selected: LibraryTab, onSelect: (LibraryTab) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(EveColors.Surface)
+            .padding(4.dp)
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        listOf(LibraryTab.SONGS to R.string.library_tab_songs, LibraryTab.PLAYLISTS to R.string.library_tab_playlists).forEach { (tab, label) ->
+            val isSelected = tab == selected
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(40.dp)
+                    .clip(RoundedCornerShape(11.dp))
+                    .background(if (isSelected) Color(0xFF3A3A40) else Color.Transparent)
+                    .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(tab) }),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(stringResource(label), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = if (isSelected) EveColors.TextPrimary else EveColors.TextSecondary)
+            }
         }
     }
 }
@@ -183,12 +240,13 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
 }
 
 @Composable
-private fun SongRow(song: Song, analysis: AnalysisStatus?, artworkLoader: ArtworkLoader, onClick: () -> Unit) {
+private fun SongRow(song: Song, analysis: AnalysisStatus?, artworkLoader: ArtworkLoader, onClick: () -> Unit, onLongClick: () -> Unit) {
+    val addLabel = stringResource(R.string.playlists_add_title)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick, onLongClickLabel = addLabel)
             .padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

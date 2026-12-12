@@ -2,7 +2,7 @@
 
 # Eve Music
 
-**Version 0.6.0** · [Versioning](#versioning)
+**Version 0.7.0** · [Versioning](#versioning)
 
 An Android music player for local files whose cover art glows with the music: it builds up during build-ups and bursts at drops. Designed for electronic sets, adaptable to any genre.
 
@@ -18,8 +18,13 @@ An Android music player for local files whose cover art glows with the music: it
 - Scan local music, song list with search
 - Now Playing screen with a live, music-reactive cover edge (Needles: the spectrum around the rounded cover, lows on the sides and highs on top and bottom, mirrored; or Pulse: the cover flashes and beats with each kick), in colors taken from the cover
 - Drops: white party beams behind the cover (up to 15 s), a short strobe, then full screen brightness and a white flash on each kick until the drop ends; immersive cover-only view after 5 s without touching
+- Round playback controls; the play button morphs between pause and play
+- Sleep timer (moon button on Now Playing): 5 to 250 minutes, then playback stops
+- Queue sheet on Now Playing: see what plays next, drag a song by its handle to reorder, tap one to play it
+- Playlists: a Playlists tab in the Library to create, play, rename and delete them; long-press a song to add it to one
+- English and Spanish, following the phone's language (English when the phone uses another one)
 - Background playback with system media controls
-- Settings: glow color (from cover art, the default / by intensity), cover edge (Needles, the default / Pulse), brightness flash at drops (on by default), progress bar (Energy / Wave), player background (Gradient / Blur / Gradient blur)
+- Settings: glow color (from cover art, the default / by intensity), cover edge (Needles, the default / Pulse), lights (cover glow, drop beams and brightness flash at drops, each on by default and optional), progress bar (Energy / Wave), player background (Gradient / Blur / Gradient blur), and About, where tapping the version shows the author and the repository
 
 ## Brand
 
@@ -49,6 +54,7 @@ The version lives in `app/build.gradle.kts` (`versionName`, plus `versionCode`, 
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.7.0 | 2026-12-12 | Round playback controls with a play/pause morph, a sleep timer (5–250 min), a reorderable queue, playlists, optional cover glow and drop beams, Spanish translation following the phone, and the version with author and repository link in Settings. |
 | 0.6.0 | 2026-12-12 | New identity: a white butterfly icon on black (adaptive and themed), a splash where the butterfly beats its wings twice before fading into the app, and a README banner. |
 | 0.5.0 | 2026-12-10 | Drops hold their energy from start to end: the screen stays at full brightness and flashes white on each kick for as long as the drop lasts, easing back down when it ends, and the cover glow stays high instead of settling. The party beams are wider and easier to see. |
 | 0.4.0 | 2026-12-10 | Drops hit harder: white party beams sweep from behind the cover for up to 15 seconds, the drop opens with a short strobe and a brightness flash (can be turned off in Settings), and after 5 seconds without touching the screen only the cover stays, centered. The live reaction is synced to what is audible (it ran almost a second ahead). "By intensity" colors now come from the cover. The EQ ring edge is replaced by Pulse: the cover flashes and beats with each kick and sends soft waves of light outward. |

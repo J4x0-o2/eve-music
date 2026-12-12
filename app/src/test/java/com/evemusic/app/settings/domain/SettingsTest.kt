@@ -72,4 +72,25 @@ class SettingsTest {
     fun `the removed EQ ring style falls back to needles`() {
         assertEquals(EdgeStyle.NEEDLES, decodeSettings(glow = null, seekBar = null, background = null, edge = "EQ_RING").edgeStyle)
     }
+
+    @Test
+    fun `cover glow and drop lights are on by default`() {
+        assertEquals(true, Settings().coverGlow)
+        assertEquals(true, Settings().dropLights)
+    }
+
+    @Test
+    fun `disabled cover glow and drop lights are read back`() {
+        val stored = Settings(coverGlow = false, dropLights = false)
+        val e = encodeSettings(stored)
+        assertEquals(stored, decodeSettings(e.glow, e.seekBar, e.background, e.edge, e.dropFlash, e.coverGlow, e.dropLights))
+    }
+
+    @Test
+    fun `settings stored before the lights switches existed keep them on`() {
+        val old = decodeSettings(glow = "BY_INTENSITY", seekBar = "WAVE", background = "BLUR", edge = "PULSE", dropFlash = "false")
+        assertEquals(true, old.coverGlow)
+        assertEquals(true, old.dropLights)
+        assertEquals(false, old.dropFlash)
+    }
 }
