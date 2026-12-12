@@ -37,6 +37,7 @@ import com.evemusic.app.seekbar.domain.SeekBarStyle
 import com.evemusic.app.settings.domain.PlayerBackground
 import com.evemusic.app.seekbar.ui.SeekBar
 import com.evemusic.app.library.data.ArtworkLoader
+import com.evemusic.app.glow.domain.EdgeStyle
 import com.evemusic.app.glow.ui.GlowFrame
 import com.evemusic.app.glow.ui.GlowingCover
 import com.evemusic.app.playback.domain.PlaybackState
@@ -47,6 +48,7 @@ fun NowPlayingScreen(
     state: PlaybackState,
     artworkLoader: ArtworkLoader,
     glow: State<GlowFrame>,
+    edgeStyle: EdgeStyle,
     energyMap: EnergyMap?,
     seekBarStyle: SeekBarStyle,
     background: PlayerBackground,
@@ -82,6 +84,7 @@ fun NowPlayingScreen(
                     contentUri = song.contentUri,
                     artworkLoader = artworkLoader,
                     frame = glow,
+                    edgeStyle = edgeStyle,
                     coverSize = 300.dp,
                     cornerRadius = 28.dp,
                     glowMargin = 72.dp,

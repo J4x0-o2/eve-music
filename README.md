@@ -1,6 +1,6 @@
 # Eve Music
 
-**Version 0.2.0** · [Versioning](#versioning)
+**Version 0.3.0** · [Versioning](#versioning)
 
 An Android music player for local files whose cover art glows with the music: it builds up during build-ups and bursts at drops. Designed for electronic sets, adaptable to any genre.
 
@@ -14,9 +14,9 @@ An Android music player for local files whose cover art glows with the music: it
 ## MVP
 
 - Scan local music, song list with search
-- Now Playing screen with intensity-reactive cover glow
+- Now Playing screen with a live, music-reactive cover edge (Needles or EQ ring): the spectrum around the rounded cover, lows on the sides and highs on top and bottom, mirrored, in two colors taken from the cover
 - Background playback with system media controls
-- Settings: glow color (by intensity / from cover art), progress bar (Energy / Wave), player background (Gradient / Blur / Gradient blur)
+- Settings: glow color (from cover art, the default / by intensity), cover edge (Needles, the default / EQ ring), progress bar (Energy / Wave), player background (Gradient / Blur / Gradient blur)
 
 ## Build
 
@@ -42,6 +42,7 @@ The version lives in `app/build.gradle.kts` (`versionName`, plus `versionCode`, 
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.3.0 | 2026-12-09 | The cover edge reacts to the live spectrum, as sharp needles or an EQ ring (chosen in Settings) that follow the rounded cover, lows on the sides and highs on top and bottom, mirrored, with light reaching into the cover on loud moments. Edge colors come from the cover (two contrasting colors), now the default glow color. |
 | 0.2.0 | 2026-12-09 | The whole library is analyzed in the background, one song at a time, with the playing song first; a progress ring shows each song's analysis in the Library and on Now Playing. Energy maps persist in internal storage across launches. |
 | 0.1.0 | 2026-12-09 | First MVP: local library with search, background playback with system media controls, energy analysis (build-ups, drops, breakdowns), intensity-driven cover glow, Energy and Wave progress bars, settings for glow color, progress bar and player background. |
 

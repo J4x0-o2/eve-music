@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.evemusic.app.R
+import com.evemusic.app.glow.domain.EdgeStyle
 import com.evemusic.app.glow.domain.GlowColorMode
 import com.evemusic.app.glow.domain.heatColor
 import com.evemusic.app.seekbar.domain.SeekBarStyle
@@ -108,6 +109,28 @@ fun SettingsScreen(
                         lineHeight = 20.sp,
                     )
                 }
+            }
+        }
+
+        SettingsSection(R.string.settings_edge_style) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Segmented(
+                    options = listOf(
+                        EdgeStyle.NEEDLES to R.string.settings_edge_needles,
+                        EdgeStyle.EQ_RING to R.string.settings_edge_eq_ring,
+                    ),
+                    selected = settings.edgeStyle,
+                    onSelect = { style -> onChange { it.copy(edgeStyle = style) } },
+                )
+                Text(
+                    stringResource(
+                        if (settings.edgeStyle == EdgeStyle.NEEDLES) R.string.settings_edge_needles_help
+                        else R.string.settings_edge_eq_ring_help,
+                    ),
+                    fontSize = 14.sp,
+                    color = EveColors.TextTertiary,
+                    lineHeight = 20.sp,
+                )
             }
         }
 
