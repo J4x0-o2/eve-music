@@ -39,6 +39,12 @@ import kotlinx.coroutines.launch
 import com.evemusic.app.library.ui.LibraryViewModel
 import com.evemusic.app.playback.ui.MiniPlayer
 import com.evemusic.app.playback.ui.NowPlayingScreen
+import com.evemusic.app.R
+import com.evemusic.app.playlists.domain.Playlist
+import com.evemusic.app.playlists.domain.Playlists
+import com.evemusic.app.playlists.ui.AddToPlaylistSheet
+import com.evemusic.app.playlists.ui.PlaylistNameDialog
+import com.evemusic.app.playlists.ui.PlaylistScreen
 
 /** Root of the UI: library with a floating mini player, and Now Playing sliding over it. */
 @Composable
@@ -50,6 +56,12 @@ fun EveApp(container: AppContainer) {
     val settings by container.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = Settings())
     val scope = rememberCoroutineScope()
     val sleepTimerEndsAt by container.sleepTimer.endsAtMs.collectAsStateWithLifecycle()
+    val playlists by container.playlistRepository.playlists.collectAsStateWithLifecycle()
+    var openPlaylistId by rememberSaveable { mutableStateOf<Long?>(null) }
+    // Song chosen with a long press, waiting for a playlist; and whether the new-playlist dialog is up.
+    var addSongId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var newPlaylistOpen by rememberSaveable { mutableStateOf(false) }
+    var newPlaylistSongId by rememberSaveable { mutableStateOf<Long?>(null) }
     val energyMap by container.currentSongEnergy.map.collectAsStateWithLifecycle()
     val analysisStatuses by container.libraryAnalyzer.statuses.collectAsStateWithLifecycle()
     val coverColors by rememberCoverColors(playback.currentSong?.contentUri, container.artworkLoader)
@@ -65,6 +77,8 @@ fun EveApp(container: AppContainer) {
     val libraryViewModel: LibraryViewModel = viewModel(
         factory = viewModelFactory { initializer { LibraryViewModel(container.songRepository, container.libraryAnalyzer) } },
     )
+    val library by libraryViewModel.state.collectAsStateWithLifecycle()
+    val bottomPadding = PaddingValues(bottom = if (playback.currentSong != null) 96.dp else 0.dp)
 
     Box(modifier = Modifier.fillMaxSize()) {
         LibraryScreen(
@@ -75,8 +89,41 @@ fun EveApp(container: AppContainer) {
                 nowPlayingOpen = true
             },
             onSettingsClick = { settingsOpen = true },
-            contentPadding = PaddingValues(bottom = if (playback.currentSong != null) 96.dp else 0.dp),
+            playlists = playlists,
+            onSongLongPress = { addSongId = it.id },
+            onNewPlaylist = { newPlaylistSongId = null; newPlaylistOpen = true },
+            onOpenPlaylist = { openPlaylistId = it.id },
+            contentPadding = bottomPadding,
         )
+        val openPlaylist = playlists.firstOrNull { it.id == openPlaylistId }
+        AnimatedVisibility(
+            visible = openPlaylist != null,
+            enter = slideInHorizontally(tween(300)) { it },
+            exit = slideOutHorizontally(tween(260)) { it },
+        ) {
+            // Keep showing the last playlist while it slides out after being deleted.
+            val shown = remember { mutableStateOf<Playlist?>(null) }
+            if (openPlaylist != null) shown.value = openPlaylist
+            val playlist = shown.value ?: return@AnimatedVisibility
+            val songs = Playlists.songsOf(playlist, library.library)
+            PlaylistScreen(
+                playlist = playlist,
+                songs = songs,
+                artworkLoader = container.artworkLoader,
+                contentPadding = bottomPadding,
+                onBack = { openPlaylistId = null },
+                onPlay = { index ->
+                    player.playQueue(songs, index)
+                    nowPlayingOpen = true
+                },
+                onRename = { name -> scope.launch { container.playlistRepository.rename(playlist.id, name) } },
+                onDelete = {
+                    openPlaylistId = null
+                    scope.launch { container.playlistRepository.delete(playlist.id) }
+                },
+                onRemoveAt = { index -> scope.launch { container.playlistRepository.removeAt(playlist.id, index) } },
+            )
+        }
         MiniPlayer(
             state = playback,
             artworkLoader = container.artworkLoader,
@@ -122,7 +169,6 @@ fun EveApp(container: AppContainer) {
             enter = slideInHorizontally(tween(300)) { it },
             exit = slideOutHorizontally(tween(260)) { it },
         ) {
-            val library by libraryViewModel.state.collectAsStateWithLifecycle()
             SettingsScreen(
                 settings = settings,
                 songCount = library.totalSongs,
@@ -133,6 +179,30 @@ fun EveApp(container: AppContainer) {
             )
         }
     }
+    addSongId?.let { id ->
+        val song = library.library.firstOrNull { it.id == id }
+        if (song == null) addSongId = null else AddToPlaylistSheet(
+            song = song,
+            playlists = playlists,
+            onAdd = { playlist -> scope.launch { container.playlistRepository.addSongs(playlist.id, listOf(song.id)) } },
+            onNewPlaylist = { newPlaylistSongId = song.id; newPlaylistOpen = true },
+            onDismiss = { addSongId = null },
+        )
+    }
+    if (newPlaylistOpen) {
+        PlaylistNameDialog(
+            title = R.string.playlists_new,
+            onConfirm = { name ->
+                val songId = newPlaylistSongId
+                scope.launch {
+                    val created = container.playlistRepository.create(name)
+                    if (songId != null) container.playlistRepository.addSongs(created.id, listOf(songId))
+                }
+            },
+            onDismiss = { newPlaylistOpen = false; newPlaylistSongId = null },
+        )
+    }
+    BackHandler(enabled = openPlaylistId != null && !nowPlayingOpen && !settingsOpen) { openPlaylistId = null }
     BackHandler(enabled = nowPlayingOpen && !settingsOpen) { nowPlayingOpen = false }
     BackHandler(enabled = settingsOpen) { settingsOpen = false }
 }

@@ -13,6 +13,20 @@
     <string name="library_permission_rationale">Eve needs access to your music to build your library.</string>
     <string name="library_permission_button">Allow access</string>
 
+    <string name="library_tab_songs">Songs</string>
+    <string name="library_tab_playlists">Playlists</string>
+    <string name="playlists_new">New playlist</string>
+    <string name="playlists_name">Name</string>
+    <string name="playlists_save">Save</string>
+    <string name="playlists_cancel">Cancel</string>
+    <string name="playlists_rename">Rename</string>
+    <string name="playlists_delete">Delete</string>
+    <string name="playlists_delete_title">Delete “%s”?</string>
+    <string name="playlists_delete_body">The songs stay on your device.</string>
+    <string name="playlists_empty">Long-press a song in your library to add it here.</string>
+    <string name="playlists_add_title">Add to playlist</string>
+    <string name="playlists_remove_song">Remove %s from the playlist</string>
+
     <string name="settings_title">Settings</string>
     <string name="settings_back">Back</string>
     <string name="settings_glow_color">Glow color</string>

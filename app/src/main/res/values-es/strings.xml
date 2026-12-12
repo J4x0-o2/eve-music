@@ -11,6 +11,20 @@
     <string name="library_permission_rationale">Eve necesita acceso a tu música para armar tu biblioteca.</string>
     <string name="library_permission_button">Permitir acceso</string>
 
+    <string name="library_tab_songs">Canciones</string>
+    <string name="library_tab_playlists">Listas</string>
+    <string name="playlists_new">Nueva lista</string>
+    <string name="playlists_name">Nombre</string>
+    <string name="playlists_save">Guardar</string>
+    <string name="playlists_cancel">Cancelar</string>
+    <string name="playlists_rename">Renombrar</string>
+    <string name="playlists_delete">Eliminar</string>
+    <string name="playlists_delete_title">¿Eliminar «%s»?</string>
+    <string name="playlists_delete_body">Las canciones siguen en tu dispositivo.</string>
+    <string name="playlists_empty">Mantén presionada una canción de tu biblioteca para agregarla aquí.</string>
+    <string name="playlists_add_title">Agregar a una lista</string>
+    <string name="playlists_remove_song">Quitar %s de la lista</string>
+
     <string name="settings_title">Ajustes</string>
     <string name="settings_back">Atrás</string>
     <string name="settings_glow_color">Color del resplandor</string>

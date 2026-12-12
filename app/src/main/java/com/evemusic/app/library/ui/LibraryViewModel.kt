@@ -19,6 +19,8 @@ data class LibraryUiState(
     val query: String = "",
     val totalSongs: Int = 0,
     val songs: List<Song> = emptyList(),
+    /** Every song, whatever the search; playlists are resolved against it. */
+    val library: List<Song> = emptyList(),
 )
 
 class LibraryViewModel(
@@ -34,7 +36,7 @@ class LibraryViewModel(
     private val loading = MutableStateFlow(false)
 
     val state: StateFlow<LibraryUiState> = combine(allSongs, query, loading) { songs, q, isLoading ->
-        LibraryUiState(isLoading = isLoading, query = q, totalSongs = songs.size, songs = searchSongs(songs, q))
+        LibraryUiState(isLoading = isLoading, query = q, totalSongs = songs.size, songs = searchSongs(songs, q), library = songs)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryUiState())
 
     fun refresh() {

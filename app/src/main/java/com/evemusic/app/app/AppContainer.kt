@@ -11,6 +11,8 @@ import com.evemusic.app.library.data.ArtworkLoader
 import com.evemusic.app.library.data.MediaStoreSongRepository
 import com.evemusic.app.library.domain.SongRepository
 import com.evemusic.app.playback.data.MediaControllerPlayer
+import com.evemusic.app.playlists.data.FilePlaylistRepository
+import com.evemusic.app.playlists.domain.PlaylistRepository
 import com.evemusic.app.playback.domain.Player
 import com.evemusic.app.playback.domain.SleepTimer
 import com.evemusic.app.settings.data.DataStoreSettingsRepository
@@ -26,6 +28,7 @@ class AppContainer(context: Context) {
     val songRepository: SongRepository = MediaStoreSongRepository(context.contentResolver)
     val artworkLoader = ArtworkLoader(context.contentResolver)
     val settingsRepository: SettingsRepository = DataStoreSettingsRepository(context)
+    val playlistRepository: PlaylistRepository = FilePlaylistRepository(java.io.File(context.filesDir, "playlists.tsv"), appScope)
     val player: Player = MediaControllerPlayer(context, appScope).also { it.connect() }
 
     /** Lives with the process, which the playback service keeps alive while music plays. */
