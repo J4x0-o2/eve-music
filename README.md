@@ -1,6 +1,8 @@
+<p align="center"><img src="docs/banner.png" alt="Eve Music" width="100%"></p>
+
 # Eve Music
 
-**Version 0.5.0** · [Versioning](#versioning)
+**Version 0.6.0** · [Versioning](#versioning)
 
 An Android music player for local files whose cover art glows with the music: it builds up during build-ups and bursts at drops. Designed for electronic sets, adaptable to any genre.
 
@@ -18,6 +20,10 @@ An Android music player for local files whose cover art glows with the music: it
 - Drops: white party beams behind the cover (up to 15 s), a short strobe, then full screen brightness and a white flash on each kick until the drop ends; immersive cover-only view after 5 s without touching
 - Background playback with system media controls
 - Settings: glow color (from cover art, the default / by intensity), cover edge (Needles, the default / Pulse), brightness flash at drops (on by default), progress bar (Energy / Wave), player background (Gradient / Blur / Gradient blur)
+
+## Brand
+
+The icon is a white butterfly on black. Its vector master is `art/eve-butterfly.svg` (the README banner is `art/banner.svg`, exported to `docs/banner.png`). On launch the system splash shows the butterfly, which then beats its wings twice (`res/drawable/splash_butterfly.xml`, played by `SplashFlap`) and fades into the app.
 
 ## Build
 
@@ -43,6 +49,7 @@ The version lives in `app/build.gradle.kts` (`versionName`, plus `versionCode`, 
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.6.0 | 2026-12-12 | New identity: a white butterfly icon on black (adaptive and themed), a splash where the butterfly beats its wings twice before fading into the app, and a README banner. |
 | 0.5.0 | 2026-12-10 | Drops hold their energy from start to end: the screen stays at full brightness and flashes white on each kick for as long as the drop lasts, easing back down when it ends, and the cover glow stays high instead of settling. The party beams are wider and easier to see. |
 | 0.4.0 | 2026-12-10 | Drops hit harder: white party beams sweep from behind the cover for up to 15 seconds, the drop opens with a short strobe and a brightness flash (can be turned off in Settings), and after 5 seconds without touching the screen only the cover stays, centered. The live reaction is synced to what is audible (it ran almost a second ahead). "By intensity" colors now come from the cover. The EQ ring edge is replaced by Pulse: the cover flashes and beats with each kick and sends soft waves of light outward. |
 | 0.3.0 | 2026-12-09 | The cover edge reacts to the live spectrum, as sharp needles or an EQ ring (chosen in Settings) that follow the rounded cover, lows on the sides and highs on top and bottom, mirrored, with light reaching into the cover on loud moments. Edge colors come from the cover (two contrasting colors), now the default glow color. |
