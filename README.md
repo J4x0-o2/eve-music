@@ -6,6 +6,8 @@
 
 An Android music player for local files whose cover art glows with the music: it builds up during build-ups and bursts at drops. Designed for electronic sets, adaptable to any genre.
 
+![Eve Music: Library and Now Playing during a drop, with the cover glowing in its own colors](docs/images/cover.png)
+
 ## Stack
 
 - Kotlin, Jetpack Compose, Material 3 (dark only)
@@ -25,6 +27,22 @@ An Android music player for local files whose cover art glows with the music: it
 - English and Spanish, following the phone's language (English when the phone uses another one)
 - Background playback with system media controls
 - Settings: glow color (from cover art, the default / by intensity), cover edge (Needles, the default / Pulse), lights (cover glow, drop beams and brightness flash at drops, each on by default and optional), progress bar (Energy / Wave), player background (Gradient / Blur / Gradient blur), and About, where tapping the version shows the author and the repository
+
+## Screenshots
+
+| Library | Now Playing at a drop | Immersive cover |
+|---|---|---|
+| ![Library](docs/images/library.png) | ![Now Playing at a drop](docs/images/now-playing-drop.png) | ![Immersive cover](docs/images/immersive.png) |
+
+| Queue | Sleep timer | Glow from another cover |
+|---|---|---|
+| ![Queue](docs/images/queue.png) | ![Sleep timer](docs/images/sleep-timer.png) | ![Now Playing with a blue cover](docs/images/now-playing-blue.png) |
+
+| Playlists | Playlist | Lights settings |
+|---|---|---|
+| ![Playlists](docs/images/playlists.png) | ![Playlist](docs/images/playlist.png) | ![Lights settings](docs/images/settings-lights.png) |
+
+The screenshots use demo songs with generated covers.
 
 ## Brand
 
