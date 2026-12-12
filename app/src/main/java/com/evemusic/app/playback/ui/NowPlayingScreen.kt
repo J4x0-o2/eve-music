@@ -85,17 +85,20 @@ fun NowPlayingScreen(
     sleepTimerEndsAt: Long?,
     onStartSleepTimer: (Int) -> Unit,
     onCancelSleepTimer: () -> Unit,
+    onMoveQueueItem: (Int, Int) -> Unit,
+    onPlayQueueItem: (Int) -> Unit,
 ) {
     val song = state.currentSong ?: return
     DropFlashBrightness(glow = glow, enabled = dropFlash && foreground)
     // Any touch restarts the countdown; once it runs out while playing, only the cover stays.
     var touches by remember { mutableIntStateOf(0) }
     var immersive by remember { mutableStateOf(false) }
-    var timerSheetOpen by remember { mutableStateOf(false) }
     val timerLeft = rememberSleepTimerLeft(sleepTimerEndsAt)
-    LaunchedEffect(touches, state.isPlaying, foreground) {
+    var timerSheetOpen by remember { mutableStateOf(false) }
+    var queueOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(touches, state.isPlaying, foreground, queueOpen, timerSheetOpen) {
         immersive = false
-        if (state.isPlaying && foreground) {
+        if (state.isPlaying && foreground && !queueOpen && !timerSheetOpen) {
             delay(IMMERSIVE_AFTER_MS)
             immersive = true
         }
@@ -187,8 +190,18 @@ fun NowPlayingScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SleepTimerButton(timeLeftMs = timerLeft, onClick = { timerSheetOpen = true })
+                RoundIconButton(R.drawable.ic_queue, stringResource(R.string.queue_open)) { queueOpen = true }
             }
             Spacer(Modifier.height(4.dp))
+        }
+        if (queueOpen) {
+            QueueSheet(
+                state = state,
+                artworkLoader = artworkLoader,
+                onMove = onMoveQueueItem,
+                onPlay = onPlayQueueItem,
+                onDismiss = { queueOpen = false },
+            )
         }
         if (timerSheetOpen) {
             SleepTimerSheet(

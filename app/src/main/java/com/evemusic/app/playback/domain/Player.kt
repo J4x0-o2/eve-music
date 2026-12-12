@@ -12,4 +12,10 @@ interface Player {
     fun skipToNext()
     fun skipToPrevious()
     fun seekTo(positionMs: Long)
+
+    /** Moves the song at [from] in the queue to [to]; the playing song keeps playing. */
+    fun moveQueueItem(from: Int, to: Int)
+
+    /** Jumps to the song at [index] in the queue. */
+    fun playQueueItem(index: Int)
 }

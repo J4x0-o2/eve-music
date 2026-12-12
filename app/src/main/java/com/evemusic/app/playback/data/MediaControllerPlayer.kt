@@ -79,6 +79,17 @@ class MediaControllerPlayer(
 
     override fun seekTo(positionMs: Long) = withController { it.seekTo(positionMs) }
 
+    override fun moveQueueItem(from: Int, to: Int) = withController { c ->
+        if (from in 0 until c.mediaItemCount && to in 0 until c.mediaItemCount && from != to) c.moveMediaItem(from, to)
+    }
+
+    override fun playQueueItem(index: Int) = withController { c ->
+        if (index in 0 until c.mediaItemCount) {
+            c.seekTo(index, 0L)
+            c.play()
+        }
+    }
+
     private fun withController(action: (MediaController) -> Unit) {
         val current = controller
         if (current != null) action(current) else {
@@ -95,6 +106,8 @@ class MediaControllerPlayer(
             isPlaying = player.isPlaying,
             positionMs = player.currentPosition.coerceAtLeast(0),
             durationMs = player.duration.takeIf { it > 0 } ?: song?.durationMs ?: 0,
+            queue = List(player.mediaItemCount) { i -> player.getMediaItemAt(i).let { queueById[it.mediaId] ?: it.toSong() } },
+            currentIndex = if (player.mediaItemCount == 0) -1 else player.currentMediaItemIndex,
         )
         updateTicker(player.isPlaying)
     }

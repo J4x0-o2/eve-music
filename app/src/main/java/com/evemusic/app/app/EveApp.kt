@@ -113,6 +113,8 @@ fun EveApp(container: AppContainer) {
                 sleepTimerEndsAt = sleepTimerEndsAt,
                 onStartSleepTimer = container.sleepTimer::start,
                 onCancelSleepTimer = container.sleepTimer::cancel,
+                onMoveQueueItem = player::moveQueueItem,
+                onPlayQueueItem = player::playQueueItem,
             )
         }
         AnimatedVisibility(

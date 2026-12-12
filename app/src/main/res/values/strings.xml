@@ -64,6 +64,12 @@
     <string name="player_previous">Previous</string>
     <string name="player_close">Back to library</string>
 
+    <string name="queue_open">Queue</string>
+    <string name="queue_title">Up next</string>
+    <string name="queue_hint">Drag to reorder</string>
+    <string name="queue_now_playing">Now playing · %s</string>
+    <string name="queue_reorder">Reorder</string>
+
     <string name="sleep_timer_title">Sleep timer</string>
     <string name="sleep_timer_minutes">%d min</string>
     <string name="sleep_timer_hours">%d h</string>
