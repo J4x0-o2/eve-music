@@ -24,7 +24,7 @@ Branch: `feat/player-essentials` (stacked on `feat/brand-identity`, 0.6.0) · De
 | T1 | S1, S2 | inline | done | d1d3a75 — RED: PlayPauseMorph unresolved; GREEN 5 tests; device: rounded play↔pause glyph, skip icons without circles |
 | T2 | S3 | inline | done | 751ce5f — RED: SleepTimer unresolved; GREEN 6+3 tests (expiry, cancel, restart, clamp, format); device: sheet, 40 min started, pill counts down, Turn off. Expiry on device not waited (unit-tested) |
 | T3 | S4 | inline | done | dc2e769 — RED: queue/currentIndex unresolved; GREEN 3 tests; device: drag down/up reorders the player queue and persists on reopen; tap plays. Bug found on device: keys by position broke the second drag → keys per song + occurrence |
-| T4 | S5 | inline | blocked | no horizontal song-change gesture in Eve (only the seek bar drags); waiting for the user to say where it happens |
+| T4 | S5 | inline | dropped (not reproducible) | user could not reproduce it (L7); no code change |
 | T5 | S6 | inline | done | 074ef56 — RED: coverGlow/withLights unresolved; GREEN 3+4 tests (old stores keep them on) |
 | T6 | S7 | inline | done | 51d197a — RED: Playlists unresolved; GREEN 9 tests; device (es): create, long-press add (duplicates skipped), play, rename, remove song, delete, survives restart. ~780 lines: one coherent feature |
 | T7 | S8 | inline | done | dcd2f07 — RED: TranslationsTest (no values-es); GREEN; device: Settings in Spanish via per-app locale |
@@ -41,3 +41,4 @@ Route evidence: one parent; units share NowPlayingScreen, Settings and strings f
 - L4 (2026-12-12): Canvas page "Funcionalidades 0.7" published (https://claude.ai/artifact/HBhHHog5u4yeqTU6XVZ3TW#page-v07). "Drop lights" switch covers beams + strobe; the existing brightness-flash setting stays separate. Splash flap moved into Compose (SplashFlap) because the system splash did not animate the AVD on the emulator.
 - L5 (2026-12-12): User approved the designs ("Sí, aprobados, empieza a implementar") after two canvas comments: skip triangles rounded without circles; switches in Android (Material 3) style instead of iOS.
 - L6 (2026-12-12): T1–T3, T5–T9 done and checked on emulator; `assembleRelease` passes. Risk: none (new settings keys default on, new playlists file; no existing stored data changes). T4 blocked on the user.
+- L7 (2026-12-12): "Ahora revisando bien y haciendo la prueba no sucede, pero me pasó una vez que dezlisaba por el nombre de la canción y se cambiaba el track. Listo subamos cambios". Hypothesis, unverified: a horizontal drag that landed on the seek bar right under the title scrubbed to the end, so the next song started. Revisit if it happens again.
