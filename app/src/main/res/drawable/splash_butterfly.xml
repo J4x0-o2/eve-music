@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Butterfly beating its wings twice (about 720 ms), played by SplashFlap over the static system splash. Generated from art/eve-butterfly.svg. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector xmlns:android="http://schemas.android.com/apk/res/android"
+            android:width="108dp"
+            android:height="108dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+            <group android:name="butterfly"
+                android:translateX="25.86"
+                android:translateY="22.5"
+                android:scaleX="0.42"
+                android:scaleY="0.42">
+                <group android:name="wings_left"
+                    android:pivotX="82"
+                    android:pivotY="91">
+                    <path
+                        android:fillColor="#FFFFFFFF"
+                        android:fillType="evenOdd"
+                        android:pathData="M80,88 C79,68 75,46 64,32 C54,20 36,14 22,15 C14,16 12,22 13,30 C15,48 27,66 45,82 C58,82 72,84 80,88 Z M46,31 C52,29 61,40 67,53 C71,63 73,72 73,79 C67,72 57,59 51,47 C47,40 44,33 46,31 Z M34,51 C43,47 55,58 64,68 C67,72 70,77 69,80 C60,76 46,68 38,61 C33,57 32,53 34,51 Z" />
+                    <path
+                        android:fillColor="#FFFFFFFF"
+                        android:pathData="M84,94 C72,88 58,82 45,82 C30,82 21,94 22,108 C23,120 34,126 48,124 C60,122 72,108 84,98 Z" />
+                </group>
+                <group android:name="wings_right"
+                    android:pivotX="82"
+                    android:pivotY="91">
+                    <path
+                        android:fillColor="#FFFFFFFF"
+                        android:pathData="M84,96 C76,104 64,116 58,128 C55,136 59,142 66,139 C76,134 86,118 90,102 Z" />
+                    <path
+                        android:fillColor="#FFFFFFFF"
+                        android:pathData="M80,93 C95,88 116,85 130,87 C136,88 137,95 131,97 C120,101 100,102 82,100 Z" />
+                </group>
+                <path
+                    android:fillColor="#FFFFFFFF"
+                    android:pathData="M84.5,87.5 m-3.5,0 a3.5,3.5 0,1 0,7 0 a3.5,3.5 0,1 0,-7 0 Z" />
+                <path
+                    android:strokeColor="#FFFFFFFF"
+                    android:strokeWidth="1.6"
+                    android:strokeLineCap="round"
+                    android:pathData="M85,86 L95,59 M87,87 L111,73" />
+                <path
+                    android:fillColor="#FFFFFFFF"
+                    android:pathData="M95,59 m-2.4,0 a2.4,2.4 0,1 0,4.8 0 a2.4,2.4 0,1 0,-4.8 0 Z M111,73 m-2.4,0 a2.4,2.4 0,1 0,4.8 0 a2.4,2.4 0,1 0,-4.8 0 Z" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="wings_left">
+        <aapt:attr name="android:animation">
+            <set xmlns:android="http://schemas.android.com/apk/res/android" android:ordering="together">
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:startOffset="0"
+                    android:duration="170"
+                    android:valueFrom="1"
+                    android:valueTo="0.2"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:startOffset="170"
+                    android:duration="190"
+                    android:valueFrom="0.2"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:startOffset="360"
+                    android:duration="170"
+                    android:valueFrom="1"
+                    android:valueTo="0.2"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:startOffset="530"
+                    android:duration="190"
+                    android:valueFrom="0.2"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="wings_right">
+        <aapt:attr name="android:animation">
+            <set xmlns:android="http://schemas.android.com/apk/res/android" android:ordering="together">
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:startOffset="0"
+                    android:duration="170"
+                    android:valueFrom="1"
+                    android:valueTo="0.35"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:startOffset="170"
+                    android:duration="190"
+                    android:valueFrom="0.35"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:startOffset="360"
+                    android:duration="170"
+                    android:valueFrom="1"
+                    android:valueTo="0.35"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/accelerate_quad" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:startOffset="530"
+                    android:duration="190"
+                    android:valueFrom="0.35"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>
