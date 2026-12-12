@@ -23,7 +23,7 @@ class SettingsTest {
 
     @Test
     fun `the chosen edge style is read back`() {
-        val stored = Settings(edgeStyle = EdgeStyle.EQ_RING)
+        val stored = Settings(edgeStyle = EdgeStyle.PULSE)
         val encoded = encodeSettings(stored)
         assertEquals(stored, decodeSettings(encoded.glow, encoded.seekBar, encoded.background, encoded.edge))
     }
@@ -49,5 +49,27 @@ class SettingsTest {
     fun `unknown stored values fall back to the default for that setting only`() {
         val decoded = decodeSettings(glow = "RAINBOW", seekBar = "WAVE", background = "???")
         assertEquals(Settings(seekBarStyle = SeekBarStyle.WAVE), decoded)
+    }
+
+    @Test
+    fun `the drop flash is on by default`() {
+        assertEquals(true, Settings().dropFlash)
+    }
+
+    @Test
+    fun `a disabled drop flash is read back`() {
+        val stored = Settings(dropFlash = false)
+        val encoded = encodeSettings(stored)
+        assertEquals(stored, decodeSettings(encoded.glow, encoded.seekBar, encoded.background, encoded.edge, encoded.dropFlash))
+    }
+
+    @Test
+    fun `settings stored before the drop flash existed keep it on`() {
+        assertEquals(true, decodeSettings(glow = "BY_INTENSITY", seekBar = "WAVE", background = "BLUR", edge = "EQ_RING").dropFlash)
+    }
+
+    @Test
+    fun `the removed EQ ring style falls back to needles`() {
+        assertEquals(EdgeStyle.NEEDLES, decodeSettings(glow = null, seekBar = null, background = null, edge = "EQ_RING").edgeStyle)
     }
 }

@@ -19,11 +19,13 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -117,7 +119,7 @@ fun SettingsScreen(
                 Segmented(
                     options = listOf(
                         EdgeStyle.NEEDLES to R.string.settings_edge_needles,
-                        EdgeStyle.EQ_RING to R.string.settings_edge_eq_ring,
+                        EdgeStyle.PULSE to R.string.settings_edge_pulse,
                     ),
                     selected = settings.edgeStyle,
                     onSelect = { style -> onChange { it.copy(edgeStyle = style) } },
@@ -125,12 +127,32 @@ fun SettingsScreen(
                 Text(
                     stringResource(
                         if (settings.edgeStyle == EdgeStyle.NEEDLES) R.string.settings_edge_needles_help
-                        else R.string.settings_edge_eq_ring_help,
+                        else R.string.settings_edge_pulse_help,
                     ),
                     fontSize = 14.sp,
                     color = EveColors.TextTertiary,
                     lineHeight = 20.sp,
                 )
+            }
+        }
+
+        SettingsSection(R.string.settings_drop) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .toggleable(
+                            value = settings.dropFlash,
+                            role = Role.Switch,
+                            onValueChange = { on -> onChange { it.copy(dropFlash = on) } },
+                        ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(stringResource(R.string.settings_drop_flash), fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    Switch(checked = settings.dropFlash, onCheckedChange = null)
+                }
+                Text(stringResource(R.string.settings_drop_flash_help), fontSize = 14.sp, color = EveColors.TextTertiary, lineHeight = 20.sp)
             }
         }
 

@@ -43,7 +43,7 @@ fun glowTarget(map: EnergyMap?, positionMs: Long, pulse: Float): Float {
 /** Eases the glow toward its target: quick to flare, slower to fade, like light. */
 class GlowSmoother(
     initial: Float = 0f,
-    private val attackPerSecond: Float = 14f,
+    private val attackPerSecond: Float = 24f,
     private val releasePerSecond: Float = 3f,
 ) {
     var value: Float = initial

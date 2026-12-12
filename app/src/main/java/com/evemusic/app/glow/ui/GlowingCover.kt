@@ -19,7 +19,8 @@ private const val HALO_SHARE = 0.6f
 
 /**
  * Cover art with light coming out of its edges: a soft ambient halo, the live spectrum
- * as spikes around the rounded square, and the same light reaching into the cover.
+ * around the rounded square (needles, or pulses that light the cover and send waves out),
+ * and white party beams sweeping from behind it during drops.
  * The composable is larger than the cover by [glowMargin] on each side so the light has room.
  */
 @Composable
@@ -36,14 +37,15 @@ fun GlowingCover(
     breathe: Float = 0.025f,
 ) {
     val painter = rememberGlowPainter()
+    val beamPainter = rememberBeamPainter()
     val maxSpike = glowMargin * 0.8f
     Box(
         modifier = modifier
             .size(coverSize + glowMargin * 2)
             .drawBehind {
+                val coverPx = coverSize.toPx()
+                val f = frame.value
                 with(painter) {
-                    val coverPx = coverSize.toPx()
-                    val f = frame.value
                     drawGlow(
                         frame = f.copy(intensity = f.intensity * HALO_SHARE),
                         boxSize = Size(coverPx, coverPx),
@@ -51,24 +53,38 @@ fun GlowingCover(
                         maxSpreadPx = glowMargin.toPx(),
                     )
                 }
+                // Beams only around the full-size cover: over the halo, which would bury them, still behind the cover.
+                if (edgeStyle != null) {
+                    with(beamPainter) { drawBeams(f.beams, f.pulse, f.timeSeconds, Size(coverPx, coverPx)) }
+                }
             },
         contentAlignment = Alignment.Center,
     ) {
         Box(
             modifier = Modifier.graphicsLayer {
-                val scale = 1f + breathe * frame.value.intensity
+                val f = frame.value
+                // Pulse: the cover beats with each kick on top of its slow breathing.
+                val beat = if (edgeStyle == EdgeStyle.PULSE) PULSE_THUMP * f.pulse * (0.4f + 0.6f * f.intensity) else 0f
+                val scale = 1f + breathe * f.intensity + beat
                 scaleX = scale
                 scaleY = scale
             },
             contentAlignment = Alignment.Center,
         ) {
-            if (edgeStyle != null) {
-                ReactiveEdgeLight(frame = frame, style = edgeStyle, coverSize = coverSize, cornerRadius = cornerRadius, margin = glowMargin, maxSpike = maxSpike)
+            when (edgeStyle) {
+                EdgeStyle.NEEDLES -> ReactiveEdgeLight(frame = frame, coverSize = coverSize, cornerRadius = cornerRadius, margin = glowMargin, maxSpike = maxSpike)
+                EdgeStyle.PULSE -> PulseWavesLight(frame = frame, coverSize = coverSize)
+                null -> Unit
             }
             AlbumArt(contentUri = contentUri, loader = artworkLoader, size = coverSize, cornerRadius = cornerRadius)
-            if (edgeStyle != null) {
-                InnerEdgeLight(frame = frame, coverSize = coverSize, cornerRadius = cornerRadius, maxSpike = maxSpike)
+            when (edgeStyle) {
+                EdgeStyle.NEEDLES -> InnerEdgeLight(frame = frame, coverSize = coverSize, cornerRadius = cornerRadius, maxSpike = maxSpike)
+                EdgeStyle.PULSE -> CoverFlash(frame = frame, coverSize = coverSize, cornerRadius = cornerRadius)
+                null -> Unit
             }
         }
     }
 }
+
+/** How much the cover grows on a full kick with the Pulse edge. */
+private const val PULSE_THUMP = 0.035f

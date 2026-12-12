@@ -1,5 +1,25 @@
 package com.evemusic.app.playback.ui
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.zIndex
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,6 +73,9 @@ fun NowPlayingScreen(
     seekBarStyle: SeekBarStyle,
     background: PlayerBackground,
     analysis: AnalysisStatus?,
+    /** False while another screen covers this one: no immersive mode, no brightness flash. */
+    foreground: Boolean,
+    dropFlash: Boolean,
     onClose: () -> Unit,
     onSettingsClick: () -> Unit,
     onPlayPause: () -> Unit,
@@ -61,7 +84,34 @@ fun NowPlayingScreen(
     onSeek: (Long) -> Unit,
 ) {
     val song = state.currentSong ?: return
-    Box(modifier = Modifier.fillMaxSize()) {
+    DropFlashBrightness(glow = glow, enabled = dropFlash && foreground)
+    // Any touch restarts the countdown; once it runs out while playing, only the cover stays.
+    var touches by remember { mutableIntStateOf(0) }
+    var immersive by remember { mutableStateOf(false) }
+    LaunchedEffect(touches, state.isPlaying, foreground) {
+        immersive = false
+        if (state.isPlaying && foreground) {
+            delay(IMMERSIVE_AFTER_MS)
+            immersive = true
+        }
+    }
+    val chromeAlpha by animateFloatAsState(if (immersive) 0f else 1f, tween(500), label = "chrome")
+    val focus by animateFloatAsState(if (immersive) 1f else 0f, tween(700, easing = FastOutSlowInEasing), label = "focus")
+    var rootCenterY by remember { mutableFloatStateOf(0f) }
+    var coverCenterY by remember { mutableFloatStateOf(0f) }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .onGloballyPositioned { rootCenterY = it.positionInRoot().y + it.size.height / 2f }
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        awaitPointerEvent(PointerEventPass.Initial)
+                        touches++
+                    }
+                }
+            },
+    ) {
         PlayerBackdrop(background = background, contentUri = song.contentUri, artworkLoader = artworkLoader, glow = glow)
         Column(
             modifier = Modifier
@@ -71,7 +121,7 @@ fun NowPlayingScreen(
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.fillMaxWidth().graphicsLayer { alpha = chromeAlpha }, contentAlignment = Alignment.Center) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     RoundIconButton(R.drawable.ic_chevron_down, stringResource(R.string.player_close), onClose)
                     RoundIconButton(R.drawable.ic_settings, stringResource(R.string.settings_title), onSettingsClick)
@@ -79,7 +129,21 @@ fun NowPlayingScreen(
                 // Where the section label used to be: the playing song's analysis progress.
                 NowPlayingAnalysisRing(status = analysis)
             }
-            Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .zIndex(1f)
+                    .onGloballyPositioned { coverCenterY = it.positionInRoot().y + it.size.height / 2f }
+                    .graphicsLayer {
+                        // Immersive: the cover glides to the middle of the screen and grows a little.
+                        translationY = (rootCenterY - coverCenterY) * focus
+                        val scale = 1f + IMMERSIVE_SCALE * focus
+                        scaleX = scale
+                        scaleY = scale
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
                 GlowingCover(
                     contentUri = song.contentUri,
                     artworkLoader = artworkLoader,
@@ -90,28 +154,57 @@ fun NowPlayingScreen(
                     glowMargin = 72.dp,
                 )
             }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(modifier = Modifier.graphicsLayer { alpha = chromeAlpha }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(song.title, fontSize = 24.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(song.artist, fontSize = 17.sp, color = EveColors.TextTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            SeekBar(
-                style = seekBarStyle,
-                energyMap = energyMap,
-                progress = state.progress,
-                positionMs = state.positionMs,
-                durationMs = state.durationMs,
-                onSeek = onSeek,
-            )
-            PlayerControls(
-                isPlaying = state.isPlaying,
-                onPrevious = onPrevious,
-                onPlayPause = onPlayPause,
-                onNext = onNext,
-            )
+            Box(modifier = Modifier.graphicsLayer { alpha = chromeAlpha }) {
+                SeekBar(
+                    style = seekBarStyle,
+                    energyMap = energyMap,
+                    progress = state.progress,
+                    positionMs = state.positionMs,
+                    durationMs = state.durationMs,
+                    onSeek = onSeek,
+                )
+            }
+            Box(modifier = Modifier.graphicsLayer { alpha = chromeAlpha }) {
+                PlayerControls(
+                    isPlaying = state.isPlaying,
+                    onPrevious = onPrevious,
+                    onPlayPause = onPlayPause,
+                    onNext = onNext,
+                )
+            }
             Spacer(Modifier.height(8.dp))
+        }
+        if (dropFlash && foreground) {
+            // The drop opens with a brief white strobe over the whole player.
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .zIndex(3f)
+                    .graphicsLayer { alpha = if (glow.value.strobe) STROBE_ALPHA else 0f }
+                    .background(Color.White),
+            )
+        }
+        if (immersive) {
+            // Hidden controls must not react: the first tap only brings them back.
+            val label = stringResource(R.string.player_show_controls)
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .zIndex(2f)
+                    .semantics { contentDescription = label }
+                    .clickable(interactionSource = null, indication = null) { touches++ },
+            )
         }
     }
 }
+
+private const val IMMERSIVE_AFTER_MS = 5_000L
+private const val IMMERSIVE_SCALE = 0.06f
+private const val STROBE_ALPHA = 0.28f
 
 @Composable
 private fun RoundIconButton(icon: Int, description: String, onClick: () -> Unit) {
