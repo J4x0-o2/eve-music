@@ -1,0 +1,84 @@
+<resources>
+    <string name="library_title">Biblioteca</string>
+    <string name="library_search_hint">Buscar canciones o artistas</string>
+    <plurals name="library_count_plural">
+        <item quantity="one">%d canción · Almacenamiento local</item>
+        <item quantity="many">%d canciones · Almacenamiento local</item>
+        <item quantity="other">%d canciones · Almacenamiento local</item>
+    </plurals>
+    <string name="library_empty">Todavía no hay música en este dispositivo.</string>
+    <string name="library_no_results">Ninguna canción coincide con tu búsqueda.</string>
+    <string name="library_permission_rationale">Eve necesita acceso a tu música para armar tu biblioteca.</string>
+    <string name="library_permission_button">Permitir acceso</string>
+
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_back">Atrás</string>
+    <string name="settings_glow_color">Color del resplandor</string>
+    <string name="settings_glow_by_intensity">Por intensidad</string>
+    <string name="settings_glow_from_cover">De la carátula</string>
+    <string name="settings_glow_by_intensity_help">El color de la propia carátula en calma, que pasa a un color de contraste mientras sube y casi a blanco en el drop.</string>
+    <string name="settings_glow_from_cover_help">El resplandor toma dos colores de cada carátula: uno para los graves a los lados y otro para los agudos arriba y abajo.</string>
+    <string name="settings_edge_style">Borde de la carátula</string>
+    <string name="settings_edge_needles">Agujas</string>
+    <string name="settings_edge_pulse">Pulso</string>
+    <string name="settings_edge_needles_help">Agujas afiladas salen de la carátula con cada sonido: graves a los lados, agudos arriba y abajo.</string>
+    <string name="settings_edge_pulse_help">La carátula destella y late con cada bombo, y suelta suaves ondas de luz hacia afuera.</string>
+    <string name="settings_player_background">Fondo del reproductor</string>
+    <string name="settings_background_gradient">Degradado</string>
+    <string name="settings_background_blur">Desenfoque</string>
+    <string name="settings_background_gradient_blur">Degradado desenfocado</string>
+    <string name="settings_progress_bar">Barra de progreso</string>
+    <string name="settings_bar_energy">Energía</string>
+    <string name="settings_bar_energy_help">Las barras suben con la canción y cambian de color con la intensidad.</string>
+    <string name="settings_bar_wave">Onda</string>
+    <string name="settings_bar_wave_help">Forma de onda simétrica de un solo color.</string>
+    <string name="settings_drop_flash">Aumentar el brillo en los drops</string>
+    <string name="settings_drop_flash_help">En los drops la pantalla parpadea, destella con cada bombo y se queda al brillo máximo mientras el reproductor está abierto.</string>
+    <string name="settings_lights">Luces</string>
+    <string name="settings_cover_glow">Resplandor de la carátula</string>
+    <string name="settings_cover_glow_help">La luz alrededor de la carátula y su borde reactivo.</string>
+    <string name="settings_drop_lights">Luces del drop</string>
+    <string name="settings_drop_lights_help">Haces de luz blanca detrás de la carátula en los drops.</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_follows">Según tu teléfono</string>
+    <string name="settings_language_current">Español</string>
+    <string name="settings_about">Acerca de</string>
+    <string name="settings_version">Versión</string>
+    <string name="settings_made_by">Hecho por J4x</string>
+    <string name="player_show_controls">Mostrar controles</string>
+    <string name="settings_library">Biblioteca</string>
+    <string name="settings_rescan">Volver a buscar música</string>
+    <plurals name="settings_song_count">
+        <item quantity="one">%d canción</item>
+        <item quantity="many">%d canciones</item>
+        <item quantity="other">%d canciones</item>
+    </plurals>
+
+    <string name="analysis_pending">En espera de análisis</string>
+    <string name="analysis_progress">Analizando, %d%%</string>
+
+    <string name="player_play">Reproducir</string>
+    <string name="player_pause">Pausar</string>
+    <string name="player_next">Siguiente</string>
+    <string name="player_previous">Anterior</string>
+    <string name="player_close">Volver a la biblioteca</string>
+
+    <string name="queue_open">Cola</string>
+    <string name="queue_title">A continuación</string>
+    <string name="queue_hint">Arrastra para reordenar</string>
+    <string name="queue_now_playing">Sonando · %s</string>
+    <string name="queue_reorder">Reordenar</string>
+
+    <string name="sleep_timer_title">Temporizador</string>
+    <string name="sleep_timer_minutes">%d min</string>
+    <string name="sleep_timer_hours">%d h</string>
+    <string name="sleep_timer_hours_minutes">%1$d h %2$d min</string>
+    <string name="sleep_timer_help">La reproducción se detiene cuando se acaba el tiempo.</string>
+    <string name="sleep_timer_start">Iniciar temporizador</string>
+    <string name="sleep_timer_cancel">Apagar</string>
+    <string name="sleep_timer_running">Se detiene en %s</string>
+    <string name="sleep_timer_less">Menos tiempo</string>
+    <string name="sleep_timer_more">Más tiempo</string>
+    <string name="sleep_timer_open">Temporizador</string>
+    <string name="sleep_timer_open_running">Temporizador, quedan %s</string>
+</resources>

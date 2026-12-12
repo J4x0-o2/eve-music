@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">Eve Music</string>
-    <string name="launcher_label">Eve</string>
+    <string name="app_name" translatable="false">Eve Music</string>
+    <string name="launcher_label" translatable="false">Eve</string>
 
     <string name="library_title">Library</string>
     <string name="library_search_hint">Search songs or artists</string>
