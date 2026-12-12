@@ -1,6 +1,7 @@
 package com.evemusic.app.app
 
 import android.content.Context
+import android.os.SystemClock
 import com.evemusic.app.analysis.data.CurrentSongEnergy
 import com.evemusic.app.analysis.data.EnergyMapRepository
 import com.evemusic.app.analysis.data.LiveAudioPulse
@@ -11,6 +12,7 @@ import com.evemusic.app.library.data.MediaStoreSongRepository
 import com.evemusic.app.library.domain.SongRepository
 import com.evemusic.app.playback.data.MediaControllerPlayer
 import com.evemusic.app.playback.domain.Player
+import com.evemusic.app.playback.domain.SleepTimer
 import com.evemusic.app.settings.data.DataStoreSettingsRepository
 import com.evemusic.app.settings.domain.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
@@ -25,6 +27,9 @@ class AppContainer(context: Context) {
     val artworkLoader = ArtworkLoader(context.contentResolver)
     val settingsRepository: SettingsRepository = DataStoreSettingsRepository(context)
     val player: Player = MediaControllerPlayer(context, appScope).also { it.connect() }
+
+    /** Lives with the process, which the playback service keeps alive while music plays. */
+    val sleepTimer = SleepTimer(appScope, SystemClock::elapsedRealtime, onExpire = player::pause)
 
     /** Fed by the playback service's audio pipeline; read by the glow. */
     val liveAudioPulse = LiveAudioPulse()

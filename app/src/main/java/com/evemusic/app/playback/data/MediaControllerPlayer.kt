@@ -71,6 +71,8 @@ class MediaControllerPlayer(
 
     override fun togglePlayPause() = withController { c -> if (c.isPlaying) c.pause() else c.play() }
 
+    override fun pause() = withController { it.pause() }
+
     override fun skipToNext() = withController { it.seekToNextMediaItem() }
 
     override fun skipToPrevious() = withController { it.seekToPrevious() }

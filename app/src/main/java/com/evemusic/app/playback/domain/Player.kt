@@ -8,6 +8,7 @@ interface Player {
     val state: StateFlow<PlaybackState>
     fun playQueue(songs: List<Song>, startIndex: Int)
     fun togglePlayPause()
+    fun pause()
     fun skipToNext()
     fun skipToPrevious()
     fun seekTo(positionMs: Long)

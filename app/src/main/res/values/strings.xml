@@ -63,4 +63,17 @@
     <string name="player_next">Next</string>
     <string name="player_previous">Previous</string>
     <string name="player_close">Back to library</string>
+
+    <string name="sleep_timer_title">Sleep timer</string>
+    <string name="sleep_timer_minutes">%d min</string>
+    <string name="sleep_timer_hours">%d h</string>
+    <string name="sleep_timer_hours_minutes">%1$d h %2$d min</string>
+    <string name="sleep_timer_help">Playback stops when the time runs out.</string>
+    <string name="sleep_timer_start">Start timer</string>
+    <string name="sleep_timer_cancel">Turn off</string>
+    <string name="sleep_timer_running">Stops in %s</string>
+    <string name="sleep_timer_less">Less time</string>
+    <string name="sleep_timer_more">More time</string>
+    <string name="sleep_timer_open">Sleep timer</string>
+    <string name="sleep_timer_open_running">Sleep timer, %s left</string>
 </resources>

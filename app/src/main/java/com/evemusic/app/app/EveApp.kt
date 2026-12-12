@@ -49,6 +49,7 @@ fun EveApp(container: AppContainer) {
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     val settings by container.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = Settings())
     val scope = rememberCoroutineScope()
+    val sleepTimerEndsAt by container.sleepTimer.endsAtMs.collectAsStateWithLifecycle()
     val energyMap by container.currentSongEnergy.map.collectAsStateWithLifecycle()
     val analysisStatuses by container.libraryAnalyzer.statuses.collectAsStateWithLifecycle()
     val coverColors by rememberCoverColors(playback.currentSong?.contentUri, container.artworkLoader)
@@ -109,6 +110,9 @@ fun EveApp(container: AppContainer) {
                 onNext = player::skipToNext,
                 onPrevious = player::skipToPrevious,
                 onSeek = player::seekTo,
+                sleepTimerEndsAt = sleepTimerEndsAt,
+                onStartSleepTimer = container.sleepTimer::start,
+                onCancelSleepTimer = container.sleepTimer::cancel,
             )
         }
         AnimatedVisibility(
